@@ -1,0 +1,25 @@
+﻿@model GaleraOutfit.Models.Recompensa
+
+<h2 class="text-white">Editar Recompensa</h2>
+
+<form asp-action="Editar" method="post" enctype="multipart/form-data">
+
+    <input type="hidden" asp-for="Id" />
+
+    <input asp-for="Nome" class="form-control mb-2" />
+
+    <input asp-for="PontosNecessarios" class="form-control mb-2" />
+
+    <textarea asp-for="Descricao" class="form-control mb-2"></textarea>
+
+    <input type="file" name="imagem" class="form-control mb-2" />
+
+    <img src="@Model.ImagemUrl" width="120" class="mb-2" />
+
+    <div class="form-check mb-3">
+        <input asp-for="Ativo" class="form-check-input" />
+        <label class="form-check-label">Ativo</label>
+    </div>
+
+    <button class="btn btn-success">Atualizar</button>
+</form>

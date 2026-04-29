@@ -1,0 +1,234 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using GaleraOutfit.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="/Home" class="logo">
+            <span class="logo-main">GALERA</span>
+            <span class="logo-accent">OUTFIT</span>
+        </a>
+
+        <button class="menu-toggle" id="menuToggle">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <div class="nav-links" id="navLinks">
+            <a href="/Home">Home</a>
+            <a href="/Produto/Catalogo">Catálogo</a>
+
+            @if (SignInManager.IsSignedIn(User))
+            {
+                var usuario = await UserManager.GetUserAsync(User);
+
+                <a href="/Carrinho/Index">Carrinho</a>
+                <a href="/Pedido/MeusPedidos">Pedidos</a>
+                <a href="/Pontos/Index">Pontos</a>
+                <a href="/Roleta/Index">Vault Spin</a>
+
+                @if (User.IsInRole("Admin") || User.IsInRole("Funcionario"))
+                {
+                    <a href="/Chat/Index">Chat</a>
+                }
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <a href="/Admin/Dashboard">Dashboard</a>
+                }
+
+                <span class="user-pill">
+                    <i class="fas fa-user"></i> @usuario?.NomeCompleto
+                </span>
+
+                <span class="points-pill">
+                    <i class="fas fa-star"></i> @usuario?.Pontos pts
+                </span>
+
+                <!-- Formulário de Logout -->
+                <form asp-controller="Auth" asp-action="Logout" method="post" class="logout-form">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i> Sair
+                    </button>
+                </form>
+            }
+            else
+            {
+                <a href="/Auth/EscolherLogin" class="nav-btn">Entrar</a>
+            }
+        </div>
+    </div>
+</nav>
+
+<style>
+    .navbar {
+        background: rgba(10, 10, 18, 0.95);
+        backdrop-filter: blur(20px);
+        padding: 15px 30px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+    }
+
+    .nav-container {
+        max-width: 1280px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .logo {
+        font-size: 1.5rem;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .logo-main {
+        color: white;
+    }
+
+    .logo-accent {
+        background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    .nav-links {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+        .nav-links a {
+            color: #b0b5c8;
+            text-decoration: none;
+            transition: 0.3s;
+            font-weight: 500;
+        }
+
+            .nav-links a:hover {
+                color: #00c6ff;
+            }
+
+    .nav-btn {
+        background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+        padding: 8px 20px;
+        border-radius: 30px;
+        color: white !important;
+        font-weight: 600;
+    }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(123, 47, 247, 0.4);
+        }
+
+    .user-pill {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 8px 16px;
+        border-radius: 30px;
+        color: white;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .points-pill {
+        background: linear-gradient(90deg, #ffb547, #ff8c00);
+        padding: 8px 16px;
+        border-radius: 30px;
+        color: #1a1a2e;
+        font-weight: 700;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .logout-form {
+        display: inline-block;
+        margin: 0;
+    }
+
+    .logout-btn {
+        background: linear-gradient(90deg, #ff4d67, #ff7777);
+        border: none;
+        padding: 8px 20px;
+        border-radius: 30px;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 77, 103, 0.4);
+        }
+
+    .menu-toggle {
+        display: none;
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.5rem;
+        cursor: pointer;
+    }
+
+    @@media (max-width: 768px) {
+        .navbar {
+            padding: 15px 20px;
+        }
+
+        .menu-toggle {
+            display: block;
+        }
+
+        .nav-links {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            padding-top: 20px;
+        }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+        .user-pill, .points-pill, .logout-form {
+            width: 100%;
+            text-align: center;
+        }
+
+        .logout-btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var menuToggle = document.getElementById('menuToggle');
+        var navLinks = document.getElementById('navLinks');
+
+        if (menuToggle && navLinks) {
+            menuToggle.addEventListener('click', function() {
+                navLinks.classList.toggle('active');
+            });
+        }
+    });
+</script>

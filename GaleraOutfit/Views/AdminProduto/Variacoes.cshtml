@@ -1,0 +1,149 @@
+﻿@model GaleraOutfit.Models.Produto
+
+@{
+    ViewData["Title"] = "Variações do Produto";
+}
+
+<div class="admin-page-header">
+    <div class="admin-page-title">
+        <h1>Variações do Produto</h1>
+        <p>Gerencie cor, tamanho, SKU e estoque de <strong>@Model.Nome</strong>.</p>
+    </div>
+
+    <a asp-action="Index" class="btn btn-outline-light">
+        Voltar para produtos
+    </a>
+</div>
+
+<div class="admin-panel mb-4">
+    <div class="admin-panel-body">
+        <div class="admin-variation-top">
+            <div>
+                <h4 class="text-white mb-1">Nova variação</h4>
+                <p class="text-secondary mb-0">Cadastre combinações de cor, tamanho e estoque.</p>
+            </div>
+        </div>
+
+        <form asp-action="AdicionarVariacao" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="produtoId" value="@Model.Id" />
+
+            <div class="admin-variation-form">
+                <div class="admin-form-group">
+                    <label class="admin-label">Cor</label>
+                    <input type="text" name="cor" class="form-control" placeholder="Ex: Preto" required />
+                </div>
+
+                <div class="admin-form-group">
+                    <label class="admin-label">Tamanho</label>
+                    <input type="text" name="tamanho" class="form-control" placeholder="Ex: M, G, 40, Único" required />
+                </div>
+
+                <div class="admin-form-group">
+                    <label class="admin-label">Estoque</label>
+                    <input type="number" name="estoque" class="form-control" min="0" placeholder="0" required />
+                </div>
+
+                <div class="admin-form-group">
+                    <label class="admin-label">SKU</label>
+                    <input type="text" name="sku" class="form-control" placeholder="Código interno" />
+                </div>
+            </div>
+
+            <div class="admin-variation-actions">
+                <button type="submit" class="btn btn-primary">
+                    Adicionar variação
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="admin-panel">
+    <div class="admin-panel-body">
+        <div class="admin-variation-top">
+            <div>
+                <h4 class="text-white mb-1">Variações cadastradas</h4>
+                <p class="text-secondary mb-0">Acompanhe disponibilidade e remova variações quando necessário.</p>
+            </div>
+        </div>
+
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Cor</th>
+                        <th>Tamanho</th>
+                        <th>SKU</th>
+                        <th>Estoque</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Variacoes != null && Model.Variacoes.Any())
+                    {
+                        foreach (var variacao in Model.Variacoes.OrderBy(v => v.Cor).ThenBy(v => v.Tamanho))
+                        {
+                            <tr>
+                                <td>@variacao.Cor</td>
+                                <td>@variacao.Tamanho</td>
+
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(variacao.SKU))
+                                    {
+                                        <span>@variacao.SKU</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-secondary">Sem SKU</span>
+                                    }
+                                </td>
+
+                                <td>@variacao.Estoque</td>
+
+                                <td>
+                                    @if (variacao.Estoque > 0)
+                                    {
+                                        <span class="admin-stock-badge admin-stock-ok">
+                                            Disponível
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-stock-badge admin-stock-zero">
+                                            Sem estoque
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="admin-action-group">
+                                        <form asp-action="RemoverVariacao" method="post" style="display:inline;">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@variacao.Id" />
+                                            <button type="submit" class="admin-btn-sm admin-btn-delete">
+                                                Excluir
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6">
+                                <div class="admin-empty-state">
+                                    Nenhuma variação cadastrada para este produto.
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

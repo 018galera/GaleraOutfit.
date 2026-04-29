@@ -1,0 +1,113 @@
+﻿@model GaleraOutfit.Models.ViewModels.RegistrarVendaViewModel
+
+@{
+    ViewData["Title"] = "Registrar Venda";
+}
+
+<div class="container py-5">
+    <div class="mb-4">
+        <h1 class="text-white">Registrar Venda</h1>
+        <p class="text-secondary">Registre uma venda e acompanhe sua meta mensal.</p>
+    </div>
+
+    @if (TempData["Sucesso"] != null)
+    {
+        <div class="alert alert-success">@TempData["Sucesso"]</div>
+    }
+
+    @if (TempData["Erro"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Erro"]</div>
+    }
+
+    <div class="card border-0 shadow-lg" style="background: rgba(255,255,255,0.05); border-radius: 20px;">
+        <div class="card-body p-4">
+
+            <form asp-action="RegistrarVenda" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="row g-3">
+
+                    <!-- PRODUTO -->
+                    <div class="col-lg-6">
+                        <label class="form-label text-white">Produto</label>
+                        <select id="produtoSelect" asp-for="ProdutoId" asp-items="Model.Produtos" class="form-select">
+                            <option value="">Selecione um produto</option>
+                        </select>
+                        <span asp-validation-for="ProdutoId" class="text-danger"></span>
+                    </div>
+
+                    <!-- VARIAÇÃO -->
+                    <div class="col-lg-6">
+                        <label class="form-label text-white">Variação</label>
+                        <select id="variacaoSelect" asp-for="ProdutoVariacaoId" class="form-select">
+                            <option value="">Selecione primeiro o produto</option>
+                        </select>
+                        <span asp-validation-for="ProdutoVariacaoId" class="text-danger"></span>
+                    </div>
+
+                    <!-- QUANTIDADE -->
+                    <div class="col-lg-4">
+                        <label class="form-label text-white">Quantidade</label>
+                        <input asp-for="Quantidade" class="form-control" min="1" />
+                        <span asp-validation-for="Quantidade" class="text-danger"></span>
+                    </div>
+
+                </div>
+
+                <div class="mt-4 d-flex gap-3">
+                    <button type="submit" class="btn btn-success">
+                        Registrar Venda
+                    </button>
+
+                    <a asp-action="Home" class="btn btn-outline-light">
+                        Voltar
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const produtoSelect = document.getElementById("produtoSelect");
+        const variacaoSelect = document.getElementById("variacaoSelect");
+
+        produtoSelect.addEventListener("change", function () {
+            const produtoId = this.value;
+
+            variacaoSelect.innerHTML = '<option>Carregando...</option>';
+
+            if (!produtoId) {
+                variacaoSelect.innerHTML = '<option>Selecione um produto</option>';
+                return;
+            }
+
+            fetch(`/Funcionario/ObterVariacoesJson?produtoId=${produtoId}`)
+                .then(response => response.json())
+                .then(data => {
+                    variacaoSelect.innerHTML = '';
+
+                    if (data.length === 0) {
+                        variacaoSelect.innerHTML = '<option>Sem variações disponíveis</option>';
+                        return;
+                    }
+
+                    data.forEach(v => {
+                        const option = document.createElement("option");
+                        option.value = v.id;
+                        option.text = v.texto;
+                        variacaoSelect.appendChild(option);
+                    });
+                })
+                .catch(() => {
+                    variacaoSelect.innerHTML = '<option>Erro ao carregar variações</option>';
+                });
+        });
+    </script>
+}

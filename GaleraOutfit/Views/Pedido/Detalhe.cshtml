@@ -1,0 +1,375 @@
+﻿@model GaleraOutfit.Models.Pedido
+@{
+    ViewData["Title"] = "Detalhe do Pedido";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>@ViewData["Title"] - GaleraOutfit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #1a1a2e;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .logo-main {
+            color: white;
+        }
+
+        .logo-accent {
+            color: #00c6ff;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+            .nav-links a {
+                color: #ccc;
+                text-decoration: none;
+                transition: 0.3s;
+            }
+
+                .nav-links a:hover {
+                    color: #00c6ff;
+                }
+
+        .logout-form {
+            display: inline-block;
+            margin: 0;
+        }
+
+        .logout-btn {
+            background: linear-gradient(90deg, #ff4d67, #ff7777);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .main-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #667eea;
+            text-decoration: none;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+
+            .back-link:hover {
+                color: #764ba2;
+                gap: 12px;
+            }
+
+        .detail-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .order-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 25px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .order-id {
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .order-status {
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+            .order-status.confirmado {
+                background: #2ecc71;
+            }
+
+            .order-status.pago {
+                background: #2ecc71;
+            }
+
+            .order-status.preparado {
+                background: #f39c12;
+            }
+
+            .order-status.despachado {
+                background: #3498db;
+            }
+
+            .order-status.entregue {
+                background: #9b59b6;
+            }
+
+        .order-body {
+            padding: 30px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .info-box {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 18px;
+        }
+
+            .info-box h4 {
+                color: #667eea;
+                font-size: 0.85rem;
+                text-transform: uppercase;
+                margin-bottom: 12px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .info-box p {
+                color: #333;
+                margin: 5px 0;
+            }
+
+            .info-box strong {
+                color: #1a1a2e;
+            }
+
+        .items-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 25px;
+            border-radius: 16px;
+            border: 1px solid #eee;
+        }
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+            .items-table th {
+                background: #f8f9fa;
+                padding: 12px 15px;
+                text-align: left;
+                color: #555;
+                font-weight: 600;
+                border-bottom: 1px solid #eee;
+            }
+
+            .items-table td {
+                padding: 12px 15px;
+                color: #333;
+                border-bottom: 1px solid #f0f0f0;
+            }
+
+            .items-table tr:last-child td {
+                border-bottom: none;
+            }
+
+        .total-area {
+            text-align: right;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            margin-top: 10px;
+        }
+
+        .total-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .total-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #2ecc71;
+        }
+
+        .alert {
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        @@media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .order-header {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/Home" class="logo"><span class="logo-main">GALERA</span><span class="logo-accent">OUTFIT</span></a>
+        <div class="nav-links">
+            <a href="/Produto/Catalogo">Catálogo</a>
+            <a href="/Carrinho/Index">Carrinho</a>
+            <a href="/Pontos/Index">Pontos</a>
+            <a href="/Roleta/Index">Vault Spin</a>
+            <form asp-controller="Auth" asp-action="Logout" method="post" class="logout-form">@Html.AntiForgeryToken()<button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Sair</button></form>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <a href="/Pedido/MeusPedidos" class="back-link"><i class="fas fa-arrow-left"></i> Voltar para meus pedidos</a>
+
+        @if (TempData["Erro"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Erro"]</div>
+        }
+
+        @if (Model != null)
+        {
+            <div class="detail-card">
+                <div class="order-header">
+                    <div class="order-id"><i class="fas fa-receipt"></i> Pedido #@Model.Id</div>
+                    <div class="order-status @Model.Status.ToLower()"><i class="fas fa-circle" style="font-size: 0.6rem; margin-right: 5px;"></i> @Model.Status</div>
+                </div>
+
+                <div class="order-body">
+                    <div class="info-grid">
+                        <div class="info-box">
+                            <h4><i class="fas fa-calendar"></i> Data do pedido</h4>
+                            <p><strong>@Model.DataPedido.ToString("dddd, dd 'de' MMMM 'de' yyyy 'às' HH:mm")</strong></p>
+                        </div>
+                        <div class="info-box">
+                            <h4><i class="fas fa-credit-card"></i> Forma de pagamento</h4>
+                            <p><strong>@Model.MetodoPagamento</strong></p>
+                        </div>
+                        <div class="info-box">
+                            <h4><i class="fas fa-user"></i> Cliente</h4>
+                            <p><strong>@Model.NomeCliente</strong></p>
+                        </div>
+                        <div class="info-box">
+                            <h4><i class="fas fa-map-marker-alt"></i> Endereço de entrega</h4>
+                            <p><strong>@Model.Endereco</strong></p>
+                            <p>@Model.Cidade - @Model.Estado</p>
+                            <p>CEP: @Model.CEP</p>
+                        </div>
+                    </div>
+
+                    <div class="items-title"><i class="fas fa-boxes" style="color:#667eea;"></i> Itens do pedido</div>
+
+                    <div class="table-container">
+                        <table class="items-table">
+                            <thead>
+                                <tr><th>Produto</th><th>Variação</th><th>Quantidade</th><th>Preço unitário</th><th>Subtotal</th></tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.Itens != null && Model.Itens.Any())
+                                {
+                                    foreach (var item in Model.Itens)
+                                    {
+                                        var subtotal = item.PrecoUnitario * item.Quantidade;
+                                        <tr>
+                                            <td><strong>@item.Produto?.Nome</strong></td>
+                                            <td>@(item.ProdutoVariacao != null ? $"{item.ProdutoVariacao.Cor} - {item.ProdutoVariacao.Tamanho}" : "-")</td>
+                                            <td>@item.Quantidade x</td>
+                                            <td>R$ @item.PrecoUnitario.ToString("N2")</td>
+                                            <td style="color:#2ecc71; font-weight:700;">R$ @subtotal.ToString("N2")</td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr><td colspan="5" style="text-align:center;">Nenhum item encontrado</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="total-area">
+                        <div class="total-label">Total do pedido</div>
+                        <div class="total-value">R$ @Model.Total.ToString("N2")</div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-danger">Pedido não encontrado ou você não tem permissão para visualizá-lo.</div>
+        }
+    </div>
+</body>
+</html>

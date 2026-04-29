@@ -1,0 +1,19 @@
+﻿@if (TempData["Sucesso"] != null)
+{
+    <div class="global-alert alert-success-soft" id="globalAlert">
+        <div>
+            <strong>Sucesso:</strong> @TempData["Sucesso"]
+        </div>
+        <button type="button" class="alert-close-btn" onclick="fecharAlerta()">×</button>
+    </div>
+}
+
+@if (TempData["Erro"] != null)
+{
+    <div class="global-alert alert-danger-soft" id="globalAlert">
+        <div>
+            <strong>Erro:</strong> @TempData["Erro"]
+        </div>
+        <button type="button" class="alert-close-btn" onclick="fecharAlerta()">×</button>
+    </div>
+}

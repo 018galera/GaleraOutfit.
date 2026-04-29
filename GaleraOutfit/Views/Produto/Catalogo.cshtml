@@ -1,0 +1,373 @@
+﻿@model List<GaleraOutfit.Models.Produto>
+@{
+    ViewData["Title"] = "Catálogo";
+    Layout = null;
+    var categorias = ViewBag.Categorias as List<string> ?? new List<string>();
+    string categoriaAtual = ViewBag.CategoriaAtual as string;
+    string buscaAtual = ViewBag.BuscaAtual as string;
+    bool somenteOfertas = ViewBag.SomenteOfertas != null && (bool)ViewBag.SomenteOfertas;
+}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, height=device-height, user-scalable=no" />
+    <title>@ViewData["Title"] - GaleraOutfit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .navbar {
+            background: rgba(10,10,18,0.95);
+            backdrop-filter: blur(20px);
+            padding: 15px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .logo-main {
+            color: white;
+        }
+
+        .logo-accent {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+            .nav-links a {
+                color: #b0b5c8;
+                text-decoration: none;
+                transition: 0.3s;
+            }
+
+                .nav-links a:hover {
+                    color: #00c6ff;
+                }
+
+        .nav-btn {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            padding: 8px 20px;
+            border-radius: 30px;
+            color: white !important;
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 30px;
+            overflow: hidden;
+        }
+
+        .filter-bar {
+            background: rgba(255,255,255,0.03);
+            border-radius: 60px;
+            padding: 8px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+            .filter-bar input, .filter-bar select {
+                background: rgba(255,255,255,0.1);
+                border: none;
+                padding: 12px 20px;
+                border-radius: 40px;
+                color: white;
+            }
+
+            .filter-bar button {
+                background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+                border: none;
+                padding: 12px 28px;
+                border-radius: 40px;
+                color: white;
+                font-weight: 600;
+                cursor: pointer;
+                transition: 0.3s;
+            }
+
+                .filter-bar button:hover {
+                    transform: scale(1.02);
+                    box-shadow: 0 5px 20px rgba(123,47,247,0.4);
+                }
+
+        .products-grid {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 10px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+            .products-grid::-webkit-scrollbar {
+                width: 5px;
+            }
+
+            .products-grid::-webkit-scrollbar-thumb {
+                background: #7b2ff7;
+                border-radius: 10px;
+            }
+
+        .product-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 28px;
+            overflow: hidden;
+            transition: 0.4s cubic-bezier(0.2,0.9,0.4,1.1);
+            animation: fadeInUp 0.5s ease-out backwards;
+            cursor: pointer;
+        }
+
+            .product-card:hover {
+                transform: translateY(-8px);
+                border-color: rgba(123,47,247,0.5);
+                box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            }
+
+        .product-img {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            transition: 0.5s;
+        }
+
+        .product-card:hover .product-img {
+            transform: scale(1.05);
+        }
+
+        .product-info {
+            padding: 20px;
+        }
+
+        .product-title {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .product-price {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #00c6ff;
+            margin: 10px 0;
+        }
+
+        .old-price {
+            text-decoration: line-through;
+            color: #8f95aa;
+            font-size: 0.9rem;
+            margin-right: 10px;
+        }
+
+        .badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        .badge-offer {
+            background: #ff4d67;
+            color: white;
+        }
+
+        .badge-destaque {
+            background: #ffb547;
+            color: #1a1a2e;
+        }
+
+        .btn-add {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            border: none;
+            padding: 10px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+            .btn-add:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(123,47,247,0.4);
+            }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: #8f95aa;
+        }
+
+        @@keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+                border-radius: 28px;
+            }
+
+                .filter-bar input, .filter-bar select, .filter-bar button {
+                    width: 100%;
+                }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/Home" class="logo"><span class="logo-main">GALERA</span><span class="logo-accent">OUTFIT</span></a>
+        <div class="nav-links">
+            <a href="/Carrinho/Index">Carrinho</a>
+            <a href="/Pedido/MeusPedidos">Pedidos</a>
+            <a href="/Pontos/Index">Pontos</a>
+            <a href="/Roleta/Index">Vault Spin</a>
+            <a href="/Auth/Logout" class="nav-btn">Sair</a>
+        </div>
+    </nav>
+    <div class="main-container">
+        <div class="filter-bar">
+            <form method="get" action="/Produto/Catalogo" style="display: flex; gap: 12px; flex-wrap: wrap; width: 100%;">
+                <input type="text" name="busca" value="@buscaAtual" placeholder="Buscar produto..." style="flex:2;" />
+                <select name="categoria" style="flex:1;">
+                    <option value="">Todas categorias</option>
+                    @foreach (var cat in categorias)
+                    {
+                        <option value="@cat" selected="@(cat == categoriaAtual)">@cat</option>
+                    }
+                </select>
+                <label style="display:flex; align-items:center; gap:8px; color:white;"><input type="checkbox" name="somenteOfertas" value="true" @(somenteOfertas ? "checked" : "") /> Apenas ofertas</label>
+                <button type="submit"><i class="fas fa-search"></i> Filtrar</button>
+                <a href="/Produto/Catalogo" style="background:rgba(255,255,255,0.1); padding:12px 20px; border-radius:40px; color:white; text-decoration:none;">Limpar</a>
+            </form>
+        </div>
+        <div class="products-grid">
+            @if (Model != null && Model.Any())
+            {
+                int delay = 0;
+                foreach (var p in Model)
+                {
+                    var img = p.Imagens?.FirstOrDefault();
+                    var preco = p.PrecoPromocional ?? p.Preco;
+                    <div class="product-card" style="animation-delay: @(delay * 0.05)s; position:relative;">
+                        @if (p.Oferta || p.PrecoPromocional.HasValue)
+                        {
+                            <span class="badge badge-offer">OFERTA</span>
+                        }
+                        else if (p.Destaque)
+                        {
+
+                            <span class="badge badge-destaque">DESTAQUE</span>
+                        }
+                        <img src="@(img?.Url ?? "/images/produtos/default.jpg")" class="product-img" />
+                        <div class="product-info">
+                            <div class="product-title">@p.Nome</div>
+                            <p style="color:#8f95aa; font-size:0.8rem; margin:5px 0;">@p.DescricaoCurta</p>
+                            <div class="product-price">
+                                @if (p.PrecoPromocional.HasValue)
+                                {
+                                    <span class="old-price">R$ @p.Preco.ToString("N2")</span>
+                                }
+                                R$ @preco.ToString("N2")
+                            </div>
+                            <form method="post" action="/Carrinho/Adicionar">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="produtoId" value="@p.Id" />
+                                <input type="hidden" name="produtoVariacaoId" value="@(p.Variacoes?.FirstOrDefault()?.Id ?? 0)" />
+                                <input type="hidden" name="quantidade" value="1" />
+                                <button type="submit" class="btn-add"><i class="fas fa-cart-plus"></i> Adicionar ao carrinho</button>
+                            </form>
+                        </div>
+                    </div>
+                    delay++;
+                }
+            }
+            else
+            {
+                <div class="empty-state"><i class="fas fa-box-open" style="font-size:3rem; margin-bottom:15px;"></i><p>Nenhum produto encontrado</p></div>
+            }
+        </div>
+    </div>
+    <script>
+        (function() {
+            var style = document.createElement('style');
+            style.textContent = "@@keyframes floatParticle{0%{transform:translateY(100vh);opacity:0;}10%{opacity:0.5;}90%{opacity:0.5;}100%{transform:translateY(-100vh);opacity:0;}}";
+            document.head.appendChild(style);
+            for (var i = 0; i < 40; i++) {
+                var p = document.createElement('div');
+                p.style.position = 'fixed';
+                p.style.width = '2px';
+                p.style.height = '2px';
+                p.style.background = 'rgba(123,47,247,0.4)';
+                p.style.borderRadius = '50%';
+                p.style.pointerEvents = 'none';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animation = 'floatParticle ' + (8 + Math.random() * 12) + 's linear infinite';
+                document.body.appendChild(p);
+            }
+        })();
+    </script>
+</body>
+</html>

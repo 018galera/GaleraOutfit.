@@ -1,0 +1,107 @@
+﻿@model GaleraOutfit.Models.ViewModels.ProdutoViewModel
+
+@{
+    ViewData["Title"] = "Novo Produto";
+}
+
+<div class="admin-page-header">
+    <div class="admin-page-title">
+        <h1>Novo Produto</h1>
+        <p>Cadastre um novo produto na loja.</p>
+    </div>
+</div>
+
+<div class="admin-panel">
+    <div class="admin-panel-body">
+        <form asp-action="Criar" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="admin-form-grid">
+                <div class="admin-form-group">
+                    <label asp-for="Nome" class="admin-label">Nome</label>
+                    <input asp-for="Nome" class="form-control" placeholder="Nome do produto" />
+                    <span asp-validation-for="Nome" class="text-danger"></span>
+                </div>
+
+                <div class="admin-form-group">
+                    <label asp-for="CategoriaId" class="admin-label">Categoria</label>
+                    <select asp-for="CategoriaId" asp-items="Model.Categorias" class="form-select">
+                        <option value="">Selecione</option>
+                    </select>
+                    <span asp-validation-for="CategoriaId" class="text-danger"></span>
+                </div>
+
+                <div class="admin-form-group">
+                    <label asp-for="Preco" class="admin-label">Preço</label>
+                    <input asp-for="Preco" class="form-control" />
+                    <span asp-validation-for="Preco" class="text-danger"></span>
+                </div>
+
+                <div class="admin-form-group">
+                    <label asp-for="PrecoPromocional" class="admin-label">Preço Promocional</label>
+                    <input asp-for="PrecoPromocional" class="form-control" />
+                    <span asp-validation-for="PrecoPromocional" class="text-danger"></span>
+                </div>
+
+                <div class="admin-form-group">
+                    <label asp-for="Genero" class="admin-label">Gênero</label>
+                    <select asp-for="Genero" class="form-select">
+                        <option value="">Selecione</option>
+                        <option value="Masculino">Masculino</option>
+                        <option value="Feminino">Feminino</option>
+                        <option value="Unissex">Unissex</option>
+                    </select>
+                    <span asp-validation-for="Genero" class="text-danger"></span>
+                </div>
+
+                <div class="admin-form-group">
+                    <label asp-for="ImagemArquivo" class="admin-label">Imagem</label>
+                    <input asp-for="ImagemArquivo" type="file" class="form-control" />
+                    <span asp-validation-for="ImagemArquivo" class="text-danger"></span>
+                </div>
+
+                <div class="admin-form-group full">
+                    <label asp-for="DescricaoCurta" class="admin-label">Descrição Curta</label>
+                    <textarea asp-for="DescricaoCurta" class="form-control" rows="2"></textarea>
+                    <span asp-validation-for="DescricaoCurta" class="text-danger"></span>
+                </div>
+
+                <div class="admin-form-group full">
+                    <label asp-for="DescricaoCompleta" class="admin-label">Descrição Completa</label>
+                    <textarea asp-for="DescricaoCompleta" class="form-control" rows="4"></textarea>
+                    <span asp-validation-for="DescricaoCompleta" class="text-danger"></span>
+                </div>
+
+                <div class="admin-form-group full">
+                    <div class="admin-checkbox-wrap">
+                        <label class="admin-checkbox-item">
+                            <input asp-for="Ativo" />
+                            Produto ativo
+                        </label>
+
+                        <label class="admin-checkbox-item">
+                            <input asp-for="Destaque" />
+                            Produto em destaque
+                        </label>
+
+                        <label class="admin-checkbox-item">
+                            <input asp-for="Oferta" />
+                            Produto em oferta
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-actions">
+                <a asp-action="Index" class="admin-back-link">← Voltar</a>
+                <button type="submit" class="btn btn-primary">Salvar Produto</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

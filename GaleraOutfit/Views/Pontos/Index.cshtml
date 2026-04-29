@@ -1,0 +1,670 @@
+﻿@using GaleraOutfit.Models
+@{
+    ViewData["Title"] = "Meus Pontos";
+    Layout = null;
+    var historico = ViewBag.Historico as List<PontoHistorico> ?? new List<PontoHistorico>();
+    var recompensas = ViewBag.Recompensas as List<Recompensa> ?? new List<Recompensa>();
+    int saldoAtual = ViewBag.SaldoAtual ?? 0;
+}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, height=device-height, user-scalable=no" />
+    <title>@ViewData["Title"] - GaleraOutfit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .navbar {
+            background: rgba(10,10,18,0.95);
+            backdrop-filter: blur(20px);
+            padding: 15px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .logo-main {
+            color: white;
+        }
+
+        .logo-accent {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+            .nav-links a {
+                color: #b0b5c8;
+                text-decoration: none;
+                transition: 0.3s;
+            }
+
+                .nav-links a:hover {
+                    color: #00c6ff;
+                }
+
+        .logout-form {
+            display: inline-block;
+            margin: 0;
+        }
+
+        .logout-btn {
+            background: linear-gradient(90deg, #ff4d67, #ff7777);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 25px 30px;
+            overflow: hidden;
+        }
+
+        /* Header com Saldo */
+        .balance-header {
+            background: linear-gradient(135deg, rgba(123,47,247,0.2), rgba(0,198,255,0.1));
+            border-radius: 32px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            border: 1px solid rgba(255,255,255,0.08);
+            backdrop-filter: blur(10px);
+            animation: fadeInDown 0.5s ease-out;
+        }
+
+        .balance-info h2 {
+            color: #8f95aa;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .balance-value {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #00c6ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .daily-btn {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .daily-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 25px rgba(123,47,247,0.4);
+            }
+
+        /* Botão Blackjack */
+        .blackjack-btn {
+            background: linear-gradient(135deg, #19d37e, #0f9e5e);
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            box-shadow: 0 5px 15px rgba(25,211,126,0.3);
+        }
+
+            .blackjack-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 30px rgba(25,211,126,0.5);
+            }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 12px 28px;
+            color: #8f95aa;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            border-radius: 40px;
+        }
+
+            .tab-btn.active {
+                background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+                color: white;
+                box-shadow: 0 5px 15px rgba(123,47,247,0.3);
+            }
+
+            .tab-btn:hover:not(.active) {
+                color: white;
+                background: rgba(255,255,255,0.05);
+            }
+
+        /* Content Areas */
+        .tab-content {
+            flex: 1;
+            overflow: hidden;
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+            .tab-content.active {
+                display: block;
+            }
+
+        /* Rewards Grid */
+        .rewards-grid {
+            height: 100%;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            padding-right: 10px;
+        }
+
+            .rewards-grid::-webkit-scrollbar {
+                width: 5px;
+            }
+
+            .rewards-grid::-webkit-scrollbar-thumb {
+                background: #7b2ff7;
+                border-radius: 10px;
+            }
+
+        .reward-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 28px;
+            padding: 25px;
+            transition: 0.4s cubic-bezier(0.2,0.9,0.4,1.1);
+            cursor: pointer;
+            animation: fadeInUp 0.5s ease-out backwards;
+        }
+
+            .reward-card:hover {
+                transform: translateY(-8px);
+                border-color: rgba(123,47,247,0.5);
+                box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            }
+
+        .reward-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, rgba(123,47,247,0.2), rgba(0,198,255,0.1));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+
+        .reward-card:hover .reward-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .reward-title {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .reward-desc {
+            color: #8f95aa;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .reward-points {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #ffb547;
+            margin: 15px 0;
+        }
+
+            .reward-points small {
+                font-size: 0.8rem;
+                color: #8f95aa;
+            }
+
+        .btn-redeem {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            border: none;
+            padding: 12px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 700;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+            .btn-redeem:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(123,47,247,0.4);
+            }
+
+            .btn-redeem.disabled {
+                background: rgba(255,255,255,0.1);
+                cursor: not-allowed;
+            }
+
+        /* History List */
+        .history-list {
+            height: 100%;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+            .history-list::-webkit-scrollbar {
+                width: 5px;
+            }
+
+            .history-list::-webkit-scrollbar-thumb {
+                background: #7b2ff7;
+                border-radius: 10px;
+            }
+
+        .history-item {
+            background: rgba(255,255,255,0.03);
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+            .history-item:hover {
+                background: rgba(255,255,255,0.06);
+                transform: translateX(5px);
+            }
+
+        .history-date {
+            color: #8f95aa;
+            font-size: 0.8rem;
+        }
+
+        .history-origin {
+            color: white;
+            font-weight: 500;
+            margin-top: 5px;
+        }
+
+        .history-points {
+            font-size: 1.2rem;
+            font-weight: 800;
+        }
+
+            .history-points.credit {
+                color: #19d37e;
+            }
+
+            .history-points.debit {
+                color: #ff4d67;
+            }
+
+        /* Blackjack Card Especial */
+        .blackjack-card {
+            background: linear-gradient(135deg, rgba(25,211,126,0.15), rgba(15,158,94,0.05));
+            border: 2px solid rgba(25,211,126,0.3);
+        }
+
+            .blackjack-card .reward-icon {
+                background: linear-gradient(135deg, rgba(25,211,126,0.3), rgba(15,158,94,0.2));
+            }
+
+                .blackjack-card .reward-icon i {
+                    color: #19d37e;
+                }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: #8f95aa;
+        }
+
+            .empty-state i {
+                font-size: 3rem;
+                margin-bottom: 15px;
+                opacity: 0.5;
+            }
+
+        @@keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .balance-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .tabs {
+                justify-content: center;
+            }
+
+            .rewards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/Home" class="logo"><span class="logo-main">GALERA</span><span class="logo-accent">OUTFIT</span></a>
+        <div class="nav-links">
+            <a href="/Produto/Catalogo">Catálogo</a>
+            <a href="/Carrinho/Index">Carrinho</a>
+            <a href="/Pedido/MeusPedidos">Pedidos</a>
+            <a href="/Roleta/Index">Vault Spin</a>
+            <form asp-controller="Auth" asp-action="Logout" method="post" class="logout-form">@Html.AntiForgeryToken()<button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Sair</button></form>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <!-- Header com Saldo e Botão Blackjack -->
+        <div class="balance-header">
+            <div class="balance-info">
+                <h2><i class="fas fa-star"></i> SEUS PONTOS</h2>
+                <div class="balance-value">@saldoAtual</div>
+                <p style="color:#8f95aa; margin-top:5px;">pontos acumulados</p>
+            </div>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <form method="post" action="/Pontos/LoginDiario">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="daily-btn"><i class="fas fa-calendar-day"></i> Login Diário (+10 pts)</button>
+                </form>
+                <!-- BOTÃO BLACKJACK -->
+                <button class="blackjack-btn" onclick="window.location.href='/Blackjack/Index'">
+                    <i class="fas fa-dice-d6"></i> ♠️ Blackjack ♥️ <i class="fas fa-crown"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="rewards"><i class="fas fa-gift"></i> Loja de Recompensas</button>
+            <button class="tab-btn" data-tab="history"><i class="fas fa-history"></i> Histórico</button>
+        </div>
+
+        <!-- Tab: Recompensas -->
+        <div class="tab-content active" id="tab-rewards">
+            <div class="rewards-grid">
+                <!-- BLACKJACK CARD - DESTAQUE -->
+                <div class="reward-card blackjack-card" style="animation-delay: 0s;" onclick="window.location.href='/Blackjack/Index'">
+                    <div class="reward-icon">
+                        <i class="fas fa-dice-d6"></i>
+                    </div>
+                    <h3 class="reward-title">🃏 Blackjack Casino 🎰</h3>
+                    <p class="reward-desc">Jogue Blackjack 3D contra o dealer robô! Ganhe até o DOBRO dos seus pontos.</p>
+                    <div class="reward-points">🎲 3 jogadas por dia</div>
+                    <button class="btn-redeem" style="background: linear-gradient(90deg, #19d37e, #0f9e5e);">
+                        <i class="fas fa-play"></i> Jogar Agora
+                    </button>
+                </div>
+
+                <!-- Vale Presente -->
+                <div class="reward-card" style="animation-delay: 0.05s;">
+                    <div class="reward-icon"><i class="fas fa-gift-card"></i></div>
+                    <h3 class="reward-title">Vale Presente R$50</h3>
+                    <p class="reward-desc">Válido para toda a loja. Use na próxima compra.</p>
+                    <div class="reward-points">500 <small>pontos</small></div>
+                    <button class="btn-redeem @(saldoAtual >= 500 ? "" : "disabled")" onclick="redeemReward('Vale Presente R$50', 500)">
+                        @(saldoAtual >= 500 ? "Resgatar" : "Pontos insuficientes")
+                    </button>
+                </div>
+
+                <!-- Cupom 10% -->
+                <div class="reward-card" style="animation-delay: 0.1s;">
+                    <div class="reward-icon"><i class="fas fa-ticket-alt"></i></div>
+                    <h3 class="reward-title">Cupom 10% Off</h3>
+                    <p class="reward-desc">Desconto de 10% em toda a loja. Válido por 30 dias.</p>
+                    <div class="reward-points">300 <small>pontos</small></div>
+                    <button class="btn-redeem @(saldoAtual >= 300 ? "" : "disabled")" onclick="redeemReward('Cupom 10% Off', 300)">
+                        @(saldoAtual >= 300 ? "Resgatar" : "Pontos insuficientes")
+                    </button>
+                </div>
+
+                <!-- Cupom 20% -->
+                <div class="reward-card" style="animation-delay: 0.15s;">
+                    <div class="reward-icon"><i class="fas fa-percent"></i></div>
+                    <h3 class="reward-title">Cupom 20% Off</h3>
+                    <p class="reward-desc">Desconto máximo em qualquer produto da loja.</p>
+                    <div class="reward-points">800 <small>pontos</small></div>
+                    <button class="btn-redeem @(saldoAtual >= 800 ? "" : "disabled")" onclick="redeemReward('Cupom 20% Off', 800)">
+                        @(saldoAtual >= 800 ? "Resgatar" : "Pontos insuficientes")
+                    </button>
+                </div>
+
+                <!-- Frete Grátis -->
+                <div class="reward-card" style="animation-delay: 0.2s;">
+                    <div class="reward-icon"><i class="fas fa-truck"></i></div>
+                    <h3 class="reward-title">Frete Grátis</h3>
+                    <p class="reward-desc">Frete grátis para qualquer lugar do Brasil.</p>
+                    <div class="reward-points">400 <small>pontos</small></div>
+                    <button class="btn-redeem @(saldoAtual >= 400 ? "" : "disabled")" onclick="redeemReward('Frete Grátis', 400)">
+                        @(saldoAtual >= 400 ? "Resgatar" : "Pontos insuficientes")
+                    </button>
+                </div>
+
+                <!-- Camiseta Exclusiva -->
+                <div class="reward-card" style="animation-delay: 0.25s;">
+                    <div class="reward-icon"><i class="fas fa-tshirt"></i></div>
+                    <h3 class="reward-title">Camiseta Exclusiva</h3>
+                    <p class="reward-desc">Camiseta edição limitada GaleraOutfit.</p>
+                    <div class="reward-points">1500 <small>pontos</small></div>
+                    <button class="btn-redeem @(saldoAtual >= 1500 ? "" : "disabled")" onclick="redeemReward('Camiseta Exclusiva', 1500)">
+                        @(saldoAtual >= 1500 ? "Resgatar" : "Pontos insuficientes")
+                    </button>
+                </div>
+
+                <!-- Boné Premium -->
+                <div class="reward-card" style="animation-delay: 0.3s;">
+                    <div class="reward-icon"><i class="fas fa-hat-cowboy"></i></div>
+                    <h3 class="reward-title">Boné Premium</h3>
+                    <p class="reward-desc">Boné exclusivo com logo da marca.</p>
+                    <div class="reward-points">1000 <small>pontos</small></div>
+                    <button class="btn-redeem @(saldoAtual >= 1000 ? "" : "disabled")" onclick="redeemReward('Boné Premium', 1000)">
+                        @(saldoAtual >= 1000 ? "Resgatar" : "Pontos insuficientes")
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Histórico -->
+        <div class="tab-content" id="tab-history">
+            <div class="history-list">
+                @if (historico != null && historico.Any())
+                {
+                    foreach (var item in historico)
+                    {
+                        <div class="history-item">
+                            <div>
+                                <div class="history-date"><i class="fas fa-clock"></i> @item.Data.ToString("dd/MM/yyyy HH:mm")</div>
+                                <div class="history-origin">@item.Origem</div>
+                            </div>
+                            <div class="history-points @(item.Tipo == "Crédito" ? "credit" : "debit")">
+                                @(item.Tipo == "Crédito" ? "+" : "-") @item.Pontos
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="fas fa-history"></i>
+                        <p>Nenhum registro de pontos encontrado</p>
+                        <p style="font-size:0.8rem;">Ganhe pontos fazendo compras ou com login diário!</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tabs
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+            });
+        });
+
+        // Redeem function
+        function redeemReward(rewardName, points) {
+            const saldo = @saldoAtual;
+            if (saldo >= points) {
+                if (confirm(`Deseja resgatar ${rewardName} por ${points} pontos?`)) {
+                    fetch('/Pontos/ResgatarRecompensa', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                        },
+                        body: JSON.stringify({ nome: rewardName, pontos: points })
+                    }).then(res => res.json()).then(data => {
+                        if (data.sucesso) {
+                            alert(`✅ ${rewardName} resgatado com sucesso!`);
+                            window.location.reload();
+                        } else {
+                            alert(`❌ ${data.mensagem || 'Erro ao resgatar'}`);
+                        }
+                    }).catch(() => alert('Erro ao resgatar. Tente novamente.'));
+                }
+            } else {
+                alert(`❌ Pontos insuficientes! Você precisa de ${points} pontos.`);
+            }
+        }
+
+        // Floating particles
+        (function() {
+            for (var i = 0; i < 30; i++) {
+                var p = document.createElement('div');
+                p.style.position = 'fixed';
+                p.style.width = '2px';
+                p.style.height = '2px';
+                p.style.background = 'rgba(123,47,247,0.4)';
+                p.style.borderRadius = '50%';
+                p.style.pointerEvents = 'none';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animation = 'floatParticle ' + (8 + Math.random() * 10) + 's linear infinite';
+                document.body.appendChild(p);
+            }
+            var style = document.createElement('style');
+            style.textContent = "@@keyframes floatParticle{0%{transform:translateY(100vh);opacity:0;}10%{opacity:0.5;}90%{opacity:0.5;}100%{transform:translateY(-100vh);opacity:0;}}";
+            document.head.appendChild(style);
+        })();
+    </script>
+</body>
+</html>

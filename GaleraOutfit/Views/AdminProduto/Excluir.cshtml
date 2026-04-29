@@ -1,0 +1,58 @@
+﻿@model GaleraOutfit.Models.Produto
+
+@{
+    ViewData["Title"] = "Excluir Produto";
+    var imagem = Model.Imagens.FirstOrDefault();
+}
+
+<div class="container py-5">
+    <div class="mb-4">
+        <h1 class="text-white">Excluir Produto</h1>
+        <p class="text-secondary">Confirme a exclusão do produto abaixo.</p>
+    </div>
+
+    <div class="card shadow-lg border-0" style="background: rgba(255,255,255,0.05); border-radius: 20px;">
+        <div class="card-body p-4">
+            <div class="row g-4 align-items-center">
+                <div class="col-md-3 text-center">
+                    @if (imagem != null)
+                    {
+                        <img src="@imagem.Url" alt="@Model.Nome" style="width: 160px; height: 160px; object-fit: cover; border-radius: 12px;" />
+                    }
+                    else
+                    {
+                        <div class="text-muted">Sem imagem</div>
+                    }
+                </div>
+
+                <div class="col-md-9">
+                    <h3 class="text-white">@Model.Nome</h3>
+                    <p class="text-secondary mb-2"><strong>Categoria:</strong> @Model.Categoria?.Nome</p>
+                    <p class="text-secondary mb-2"><strong>Preço:</strong> R$ @Model.Preco.ToString("N2")</p>
+                    <p class="text-secondary mb-2"><strong>Gênero:</strong> @Model.Genero</p>
+                    <p class="text-secondary mb-0"><strong>Descrição curta:</strong> @Model.DescricaoCurta</p>
+                </div>
+            </div>
+
+            <div class="alert alert-danger mt-4">
+                Tem certeza que deseja excluir este produto? Essa ação não poderá ser desfeita.
+            </div>
+
+            <!-- CORREÇÃO: asp-action mudou de "Excluir" para "RemoverConfirmado" -->
+            <form asp-controller="AdminProduto" asp-action="RemoverConfirmado" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+
+                <div class="d-flex justify-content-between flex-wrap gap-3">
+                    <a asp-controller="AdminProduto" asp-action="Index" class="btn btn-outline-light">
+                        Cancelar
+                    </a>
+
+                    <button type="submit" class="btn btn-danger px-4">
+                        Confirmar Exclusão
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

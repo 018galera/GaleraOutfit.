@@ -1,0 +1,486 @@
+﻿@model GaleraOutfit.Models.Produto
+@{
+    ViewData["Title"] = "Detalhe do Produto";
+    Layout = null;
+    var imagemPrincipal = Model.Imagens != null && Model.Imagens.Any() ? Model.Imagens.First().Url : null;
+    var precoAtual = Model.PrecoPromocional ?? Model.Preco;
+    var temEstoque = false;
+    var primeiroEstoque = 0;
+    var primeiraVariacaoId = 0;
+
+    if (Model.Variacoes != null && Model.Variacoes.Any())
+    {
+        var primeiraVar = Model.Variacoes.FirstOrDefault();
+        if (primeiraVar != null)
+        {
+            temEstoque = primeiraVar.Estoque > 0;
+            primeiroEstoque = primeiraVar.Estoque;
+            primeiraVariacaoId = primeiraVar.Id;
+        }
+    }
+}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>@ViewData["Title"] - GaleraOutfit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background: rgba(10,10,18,0.95);
+            backdrop-filter: blur(20px);
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .logo-main {
+            color: white;
+        }
+
+        .logo-accent {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+            .nav-links a {
+                color: #b0b5c8;
+                text-decoration: none;
+                font-size: 0.9rem;
+                transition: 0.3s;
+            }
+
+                .nav-links a:hover {
+                    color: #00c6ff;
+                }
+
+        .logout-btn {
+            background: linear-gradient(90deg, #ff4d67, #ff7777);
+            border: none;
+            padding: 6px 18px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .product-detail {
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 32px;
+            padding: 30px;
+            backdrop-filter: blur(20px);
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .product-image {
+            width: 100%;
+            border-radius: 24px;
+            overflow: hidden;
+            background: rgba(0,0,0,0.3);
+        }
+
+            .product-image img {
+                width: 100%;
+                height: auto;
+                object-fit: cover;
+            }
+
+        .product-category {
+            color: #00c6ff;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .product-title {
+            color: white;
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+
+        .product-description {
+            color: #b0b5c8;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .price-area {
+            margin-bottom: 25px;
+        }
+
+        .current-price {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #00c6ff;
+        }
+
+        .old-price {
+            font-size: 1rem;
+            color: #8f95aa;
+            text-decoration: line-through;
+            margin-left: 10px;
+        }
+
+        .variations {
+            margin-bottom: 25px;
+        }
+
+            .variations h4 {
+                color: white;
+                margin-bottom: 12px;
+            }
+
+        .variation-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .variation-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 8px 16px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+            .variation-btn:hover {
+                background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            }
+
+            .variation-btn.selected {
+                background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            }
+
+        .quantity-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+            .quantity-area label {
+                color: white;
+            }
+
+        .quantity-input {
+            width: 80px;
+            padding: 10px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 30px;
+            color: white;
+            text-align: center;
+        }
+
+        .btn-add-cart {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            border: none;
+            padding: 14px 28px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+            .btn-add-cart:hover:not(:disabled) {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 25px rgba(123,47,247,0.4);
+            }
+
+            .btn-add-cart:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #7b2ff7;
+            text-decoration: none;
+        }
+
+            .back-link:hover {
+                color: #00c6ff;
+            }
+
+        .estoque-info {
+            margin-top: 15px;
+            font-size: 0.8rem;
+            padding: 8px 12px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .estoque-ok {
+            background: rgba(25,211,126,0.15);
+            color: #19d37e;
+        }
+
+        .estoque-zero {
+            background: rgba(255,77,103,0.15);
+            color: #ff4d67;
+        }
+
+        @@media (max-width: 800px) {
+            .detail-grid {
+                grid-template-columns: 1fr;
+                gap: 25px;
+            }
+
+            .navbar {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .product-title {
+                font-size: 1.5rem;
+            }
+        }
+
+        .navbar {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .product-title {
+            font-size: 1.5rem;
+        }
+
+        }
+    </style>
+    <style>
+        .float-particle {
+            position: fixed;
+            width: 2px;
+            height: 2px;
+            background: rgba(123,47,247,0.4);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/Home" class="logo"><span class="logo-main">GALERA</span><span class="logo-accent">OUTFIT</span></a>
+        <div class="nav-links">
+            <a href="/Produto/Catalogo">Catálogo</a>
+            <a href="/Carrinho/Index">Carrinho</a>
+            <a href="/Pedido/MeusPedidos">Pedidos</a>
+            <a href="/Pontos/Index">Pontos</a>
+            <a href="/Roleta/Index">Vault Spin</a>
+            <form asp-controller="Auth" asp-action="Logout" method="post" style="display:inline;">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Sair</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="product-detail">
+            <div class="detail-grid">
+                <div class="product-image">
+                    @if (!string.IsNullOrEmpty(imagemPrincipal))
+                    {
+                        <img src="@imagemPrincipal" alt="@Model.Nome" />
+                    }
+                    else
+                    {
+                        <div style="width:100%; height:400px; background:rgba(255,255,255,0.05); display:flex; align-items:center; justify-content:center;">
+                            <i class="fas fa-tshirt" style="font-size:5rem; color:#8f95aa;"></i>
+                        </div>
+                    }
+                </div>
+
+                <div class="product-info">
+                    <div class="product-category">@(Model.Categoria != null ? Model.Categoria.Nome : "Sem categoria")</div>
+                    <h1 class="product-title">@Model.Nome</h1>
+                    <p class="product-description">@Model.DescricaoCompleta</p>
+
+                    <div class="price-area">
+                        <span class="current-price">R$ @precoAtual.ToString("N2")</span>
+                        @if (Model.PrecoPromocional.HasValue)
+                        {
+                            <span class="old-price">R$ @Model.Preco.ToString("N2")</span>
+                        }
+                    </div>
+
+                    <form method="post" action="/Carrinho/Adicionar" id="addToCartForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="produtoId" value="@Model.Id" />
+                        <input type="hidden" name="produtoVariacaoId" id="selectedVariacaoId" value="@primeiraVariacaoId" />
+
+                        @if (Model.Variacoes != null && Model.Variacoes.Any())
+                        {
+                            <div class="variations">
+                                <h4><i class="fas fa-palette"></i> Escolha a variação:</h4>
+                                <div class="variation-buttons" id="variationButtons">
+                                    @foreach (var variacao in Model.Variacoes.OrderBy(v => v.Cor).ThenBy(v => v.Tamanho))
+                                    {
+                                        <button type="button"
+                                                class="variation-btn @(variacao.Id == primeiraVariacaoId ? "selected" : "")"
+                                                data-id="@variacao.Id"
+                                                data-estoque="@variacao.Estoque"
+                                                onclick="selectVariacao(this, @variacao.Id, @variacao.Estoque)">
+                                            @variacao.Cor - @variacao.Tamanho (Estoque: @variacao.Estoque)
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        <div class="quantity-area">
+                            <label><i class="fas fa-boxes"></i> Quantidade:</label>
+                            <input type="number" name="quantidade" id="quantidade" class="quantity-input" value="1" min="1" max="@primeiroEstoque" />
+                        </div>
+
+                        <div class="estoque-info @(temEstoque ? "estoque-ok" : "estoque-zero")" id="estoqueInfo">
+                            @if (temEstoque)
+                            {
+                                <i class="fas fa-check-circle"></i>
+                                <span>Em estoque</span>
+                            }
+                            else
+                            {
+                                <i class="fas fa-times-circle"></i>
+                                <span>Indisponível no momento</span>
+                            }
+                        </div>
+
+                        <button type="submit" class="btn-add-cart" id="addToCartBtn" @(!temEstoque ? "disabled" : "")>
+                            <i class="fas fa-cart-plus"></i> Adicionar ao carrinho
+                        </button>
+                    </form>
+
+                    <a href="/Produto/Catalogo" class="back-link"><i class="fas fa-arrow-left"></i> Voltar ao catálogo</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function selectVariacao(element, variacaoId, estoque) {
+            var botoes = document.querySelectorAll('.variation-btn');
+            for (var i = 0; i < botoes.length; i++) {
+                botoes[i].classList.remove('selected');
+            }
+            element.classList.add('selected');
+
+            document.getElementById('selectedVariacaoId').value = variacaoId;
+
+            var qtdInput = document.getElementById('quantidade');
+            qtdInput.max = estoque;
+            if (parseInt(qtdInput.value) > estoque) {
+                qtdInput.value = estoque;
+            }
+
+            var estoqueInfo = document.getElementById('estoqueInfo');
+            var addBtn = document.getElementById('addToCartBtn');
+
+            if (estoque > 0) {
+                estoqueInfo.className = 'estoque-info estoque-ok';
+                estoqueInfo.innerHTML = '<i class="fas fa-check-circle"></i> Em estoque';
+                addBtn.disabled = false;
+            } else {
+                estoqueInfo.className = 'estoque-info estoque-zero';
+                estoqueInfo.innerHTML = '<i class="fas fa-times-circle"></i> Indisponível';
+                addBtn.disabled = true;
+            }
+        }
+
+        var form = document.getElementById('addToCartForm');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                var qtd = parseInt(document.getElementById('quantidade').value);
+                var max = parseInt(document.getElementById('quantidade').max);
+                if (isNaN(qtd) || qtd <= 0 || qtd > max) {
+                    e.preventDefault();
+                    alert('Quantidade inválida. Maximo: ' + max);
+                }
+            });
+        }
+
+        // Particulas flutuantes
+        for (var i = 0; i < 20; i++) {
+            var p = document.createElement('div');
+            p.className = 'float-particle';
+            p.style.left = Math.random() * 100 + '%';
+            p.style.animation = 'floatParticle ' + (8 + Math.random() * 10) + 's linear infinite';
+            p.style.animationDelay = Math.random() * 10 + 's';
+            document.body.appendChild(p);
+        }
+
+        var styleSheet = document.createElement('style');
+        styleSheet.textContent = '@@keyframes floatParticle { 0% { transform: translateY(100vh); opacity: 0; } 10% { opacity: 0.5; } 90% { opacity: 0.5; } 100% { transform: translateY(-50vh); opacity: 0; } }';
+        document.head.appendChild(styleSheet);
+    </script>
+</body>
+</html>

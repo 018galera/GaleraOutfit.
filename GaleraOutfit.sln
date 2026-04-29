@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37111.16
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GaleraOutfit", "GaleraOutfit\GaleraOutfit.csproj", "{E5E6A664-7F91-4DA7-8AFE-9BA8ABCFEEE0}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{E5E6A664-7F91-4DA7-8AFE-9BA8ABCFEEE0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E5E6A664-7F91-4DA7-8AFE-9BA8ABCFEEE0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E5E6A664-7F91-4DA7-8AFE-9BA8ABCFEEE0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E5E6A664-7F91-4DA7-8AFE-9BA8ABCFEEE0}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {56E29356-7268-4E4F-816C-1A4740BE2607}
+	EndGlobalSection
+EndGlobal

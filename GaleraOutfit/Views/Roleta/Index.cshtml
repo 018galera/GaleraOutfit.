@@ -1,0 +1,524 @@
+﻿@using GaleraOutfit.Models
+@using GaleraOutfit.Controllers
+@{
+    ViewData["Title"] = "Vault Spin";
+    Layout = null;
+    var historico = ViewBag.Historico as List<GiroRoleta> ?? new List<GiroRoleta>();
+    var premiosDisponiveis = ViewBag.PremiosDisponiveis as List<PremioRoletaViewModel> ?? new List<PremioRoletaViewModel>();
+    int pontos = ViewBag.Pontos ?? 0;
+}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, height=device-height, user-scalable=no" />
+    <title>@ViewData["Title"] - GaleraOutfit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .navbar {
+            background: rgba(10,10,18,0.95);
+            backdrop-filter: blur(20px);
+            padding: 15px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .logo-main {
+            color: white;
+        }
+
+        .logo-accent {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+            .nav-links a {
+                color: #b0b5c8;
+                text-decoration: none;
+                transition: 0.3s;
+            }
+
+                .nav-links a:hover {
+                    color: #00c6ff;
+                }
+
+        .nav-btn {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            padding: 8px 20px;
+            border-radius: 30px;
+            color: white !important;
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .roleta-wrapper {
+            max-width: 1400px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 0.8fr 0.8fr;
+            gap: 25px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .slot-machine {
+            background: linear-gradient(135deg, rgba(123,47,247,0.15), rgba(0,198,255,0.1));
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 48px;
+            padding: 30px;
+            text-align: center;
+            backdrop-filter: blur(20px);
+        }
+
+        .balance-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 30px;
+            padding: 12px 20px;
+            margin-bottom: 25px;
+            display: inline-block;
+        }
+
+            .balance-card strong {
+                font-size: 1.8rem;
+                font-weight: 800;
+                color: #00c6ff;
+                margin-left: 10px;
+            }
+
+        .reels {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .reel {
+            width: 100px;
+            height: 100px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            border: 2px solid rgba(123,47,247,0.5);
+        }
+
+        .spin-btn {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            border: none;
+            padding: 15px 35px;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+            .spin-btn:hover {
+                transform: scale(1.02);
+                box-shadow: 0 10px 30px rgba(123,47,247,0.5);
+            }
+
+            .spin-btn:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+        .result-area {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 25px;
+            font-size: 1rem;
+        }
+
+        .result-win {
+            background: rgba(25,211,126,0.2);
+            border: 1px solid rgba(25,211,126,0.3);
+            color: #19d37e;
+        }
+
+        .result-lose {
+            background: rgba(255,77,103,0.2);
+            border: 1px solid rgba(255,77,103,0.3);
+            color: #ffb547;
+        }
+
+        .history-card, .prizes-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 28px;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .card-title {
+            color: white;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding-bottom: 10px;
+        }
+
+        .history-list, .prizes-list {
+            max-height: 380px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+
+            .history-list::-webkit-scrollbar, .prizes-list::-webkit-scrollbar {
+                width: 4px;
+            }
+
+            .history-list::-webkit-scrollbar-thumb, .prizes-list::-webkit-scrollbar-thumb {
+                background: #7b2ff7;
+                border-radius: 10px;
+            }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .history-win {
+            color: #19d37e;
+            font-weight: 700;
+        }
+
+        .history-lose {
+            color: #ff4d67;
+            font-weight: 700;
+        }
+
+        .history-date {
+            color: #8f95aa;
+            font-size: 0.7rem;
+        }
+
+        .prize-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 16px;
+            transition: 0.3s;
+        }
+
+            .prize-item:hover {
+                background: rgba(123,47,247,0.1);
+                transform: translateX(5px);
+            }
+
+        .prize-icon {
+            font-size: 1.8rem;
+        }
+
+        .prize-info {
+            flex: 1;
+        }
+
+        .prize-name {
+            color: white;
+            font-weight: 600;
+        }
+
+        .prize-desc {
+            color: #8f95aa;
+            font-size: 0.7rem;
+        }
+
+        .prize-points {
+            color: #ffb547;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        @@keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@media (max-width: 1100px) {
+            .roleta-wrapper {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .slot-machine {
+                grid-column: span 2;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .roleta-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .slot-machine {
+                grid-column: span 1;
+            }
+
+            .navbar {
+                flex-direction: column;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .reel {
+                width: 70px;
+                height: 70px;
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/Home" class="logo"><span class="logo-main">GALERA</span><span class="logo-accent">OUTFIT</span></a>
+        <div class="nav-links">
+            <a href="/Produto/Catalogo">Catálogo</a>
+            <a href="/Carrinho/Index">Carrinho</a>
+            <a href="/Pedido/MeusPedidos">Pedidos</a>
+            <a href="/Pontos/Index">Pontos</a>
+            <a href="/Auth/Logout" class="nav-btn">Sair</a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="roleta-wrapper">
+            <div class="slot-machine">
+                <div class="balance-card">
+                    <span><i class="fas fa-coins"></i> Seus pontos:</span>
+                    <strong id="saldoPontos">@pontos</strong>
+                </div>
+                <div class="reels">
+                    <div class="reel" id="reel1">🎰</div>
+                    <div class="reel" id="reel2">🎰</div>
+                    <div class="reel" id="reel3">🎰</div>
+                </div>
+                <button class="spin-btn" id="btnGirar"><i class="fas fa-sync-alt"></i> GIRAR AGORA</button>
+                <div class="result-area" id="resultado"><i class="fas fa-info-circle"></i> Pronto para girar...</div>
+            </div>
+
+            <div class="prizes-card">
+                <div class="card-title"><i class="fas fa-gift"></i> Prêmios Disponíveis</div>
+                <div class="prizes-list">
+                    @foreach (var premio in premiosDisponiveis)
+                    {
+                        <div class="prize-item">
+                            <div class="prize-icon">@premio.Icone</div>
+                            <div class="prize-info">
+                                <div class="prize-name">@premio.Nome</div>
+                                <div class="prize-desc">@premio.Descricao</div>
+                            </div>
+                            <div class="prize-points">@premio.Pontos pts</div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="history-card">
+                <div class="card-title"><i class="fas fa-history"></i> Histórico de Giros</div>
+                <div class="history-list">
+                    @if (historico != null && historico.Any())
+                    {
+                        foreach (var g in historico.Take(15))
+                        {
+                            <div class="history-item">
+                                <div>
+                                    <div class="history-date">@g.DataGiro.ToString("dd/MM/yyyy HH:mm")</div>
+                                    <div style="color:white;">@g.Premio</div>
+                                </div>
+                                <div class="@(g.Ganhou ? "history-win" : "history-lose")">
+                                    @(g.Ganhou ? "✨ GANHOU" : "💔 PERDEU")
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div style="text-align:center; padding:40px; color:#8f95aa;">
+                            <i class="fas fa-chart-line" style="font-size:2rem;"></i>
+                            <p>Nenhum giro realizado</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            var btn = document.getElementById('btnGirar');
+            var reel1 = document.getElementById('reel1');
+            var reel2 = document.getElementById('reel2');
+            var reel3 = document.getElementById('reel3');
+            var resultadoDiv = document.getElementById('resultado');
+            var saldoSpan = document.getElementById('saldoPontos');
+
+            var simbolos = ["🎁", "🏷️", "🧢", "🧥", "⭐", "❌", "💀", "🔒", "⚠️", "🌑", "🪫", "💥", "🌀", "🎯", "🎫", "💎"];
+
+            function randomSimbolo() {
+                return simbolos[Math.floor(Math.random() * simbolos.length)];
+            }
+
+            function animarReel(elemento, duracao, simboloFinal, velocidade) {
+                return new Promise(function(resolve) {
+                    var inicio = Date.now();
+                    var timer = setInterval(function() {
+                        elemento.textContent = randomSimbolo();
+                        if (Date.now() - inicio >= duracao) {
+                            clearInterval(timer);
+                            elemento.textContent = simboloFinal;
+                            resolve();
+                        }
+                    }, velocidade);
+                });
+            }
+
+            async function animarTodos(simbolosFinais) {
+                await animarReel(reel1, 1200, simbolosFinais[0], 60);
+                await animarReel(reel2, 2000, simbolosFinais[1], 80);
+                await animarReel(reel3, 2800, simbolosFinais[2], 100);
+            }
+
+            if (btn) {
+                btn.addEventListener('click', async function() {
+                    btn.disabled = true;
+                    resultadoDiv.innerHTML = '<i class="fas fa-cog fa-spin"></i> Girando...';
+                    resultadoDiv.className = 'result-area';
+
+                    try {
+                        var resposta = await fetch('/Roleta/GirarAjax', {
+                            method: 'POST',
+                            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                        });
+                        var data = await resposta.json();
+
+                        if (!data.sucesso) {
+                            resultadoDiv.innerHTML = '<i class="fas fa-exclamation-triangle"></i> ' + data.mensagem;
+                            resultadoDiv.className = 'result-area result-lose';
+                            btn.disabled = false;
+                            return;
+                        }
+
+                        await animarTodos(data.simbolos);
+                        saldoSpan.textContent = data.pontos;
+
+                        if (data.ganhou) {
+                            resultadoDiv.innerHTML = '<i class="fas fa-trophy"></i> 🎉 GANHOU! 🎉<br>' + data.mensagem;
+                            resultadoDiv.className = 'result-area result-win';
+                        } else {
+                            resultadoDiv.innerHTML = '<i class="fas fa-frown"></i> 😢 ' + data.mensagem;
+                            resultadoDiv.className = 'result-area result-lose';
+                        }
+
+                        setTimeout(function() { window.location.reload(); }, 2500);
+                    } catch (erro) {
+                        resultadoDiv.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Erro ao girar. Tente novamente.';
+                        resultadoDiv.className = 'result-area result-lose';
+                        btn.disabled = false;
+                    }
+                });
+            }
+
+            for (var i = 0; i < 40; i++) {
+                var p = document.createElement('div');
+                p.style.position = 'fixed';
+                p.style.width = '2px';
+                p.style.height = '2px';
+                p.style.background = 'rgba(123,47,247,0.4)';
+                p.style.borderRadius = '50%';
+                p.style.pointerEvents = 'none';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animation = 'floatParticle ' + (8 + Math.random() * 10) + 's linear infinite';
+                document.body.appendChild(p);
+            }
+        })();
+    </script>
+    <style>
+        @@keyframes floatParticle {
+            0% {
+                transform: translateY(100vh);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.5;
+            }
+
+            90% {
+                opacity: 0.5;
+            }
+
+            100% {
+                transform: translateY(-100vh);
+                opacity: 0;
+            }
+        }
+    </style>
+</body>
+</html>

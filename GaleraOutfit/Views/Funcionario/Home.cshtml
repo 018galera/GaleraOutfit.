@@ -1,0 +1,164 @@
+﻿@{
+    ViewData["Title"] = "Dashboard do Funcionário";
+
+    string nomeFuncionario = ViewBag.NomeFuncionario ?? "Funcionário";
+    decimal metaMensal = ViewBag.MetaMensal ?? 0m;
+    decimal vendasMes = ViewBag.VendasMes ?? 0m;
+    decimal percentualMeta = ViewBag.PercentualMeta ?? 0m;
+
+    string statusMeta = "Em andamento";
+    string classeStatus = "bg-info text-dark";
+
+    if (percentualMeta >= 100)
+    {
+        statusMeta = "Meta batida";
+        classeStatus = "bg-success";
+    }
+    else if (percentualMeta >= 70)
+    {
+        statusMeta = "Quase lá";
+        classeStatus = "bg-warning text-dark";
+    }
+}
+<div class="container py-5">
+    <div class="admin-page-header">
+        <div class="admin-page-title">
+            <h1>Dashboard do Funcionário</h1>
+            <p>Acompanhe sua performance mensal e registre novas vendas.</p>
+        </div>
+
+        <a asp-action="RegistrarVenda" class="btn btn-primary">
+            Registrar venda
+        </a>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-4">
+            <div class="admin-panel h-100">
+                <div class="admin-panel-body">
+                    <p class="metric-label">Funcionário</p>
+                    <div class="metric-value" style="font-size:1.5rem;">@nomeFuncionario</div>
+                    <p class="admin-help-text mt-2">Área individual de acompanhamento.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="admin-panel h-100">
+                <div class="admin-panel-body">
+                    <p class="metric-label">Meta mensal</p>
+                    <div class="metric-value">R$ @metaMensal.ToString("N2")</div>
+                    <p class="admin-help-text mt-2">Objetivo definido para o mês atual.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="admin-panel h-100">
+                <div class="admin-panel-body">
+                    <p class="metric-label">Vendas do mês</p>
+                    <div class="metric-value">R$ @vendasMes.ToString("N2")</div>
+                    <p class="admin-help-text mt-2">Total acumulado nas vendas registradas.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-panel mb-4">
+        <div class="admin-panel-body">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+                <div>
+                    <h4 class="text-white mb-1">Progresso da meta</h4>
+                    <p class="text-secondary mb-0">Percentual atingido no mês atual.</p>
+                </div>
+
+                <span class="badge @classeStatus fs-6 px-3 py-2">
+                    @statusMeta
+                </span>
+            </div>
+
+            <div class="progress" style="height: 26px; border-radius: 999px; background: rgba(255,255,255,0.08);">
+                <div class="progress-bar progress-bar-striped progress-bar-animated"
+                     role="progressbar"
+                     style="width: @percentualMeta.ToString(System.Globalization.CultureInfo.InvariantCulture)% ; font-weight:700;">
+                    @percentualMeta.ToString("N2")%
+                </div>
+            </div>
+
+            <div class="row g-3 mt-3">
+                <div class="col-md-4">
+                    <div class="admin-checkbox-wrap h-100">
+                        <span class="admin-label">Faltam para a meta</span>
+                        <strong class="text-white fs-4">
+                            R$ @Math.Max(metaMensal - vendasMes, 0).ToString("N2")
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="admin-checkbox-wrap h-100">
+                        <span class="admin-label">Percentual atual</span>
+                        <strong class="text-white fs-4">
+                            @percentualMeta.ToString("N2")%
+                        </strong>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="admin-checkbox-wrap h-100">
+                        <span class="admin-label">Situação</span>
+                        <strong class="text-white fs-4">
+                            @statusMeta
+                        </strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="admin-panel h-100">
+                <div class="admin-panel-body">
+                    <h4 class="text-white mb-3">Resumo de performance</h4>
+
+                    <p class="text-secondary">
+                        Este painel mostra o total de vendas registradas no mês e o quanto falta para atingir a meta.
+                        Cada venda cadastrada reduz automaticamente o estoque da variação vendida e soma no seu acumulado mensal.
+                    </p>
+
+                    <div class="mt-4 d-flex flex-wrap gap-3">
+                        <a asp-action="RegistrarVenda" class="btn btn-success">
+                            Nova venda
+                        </a>
+
+                        <a asp-controller="Chat" asp-action="Index" class="btn btn-outline-light">
+                            Abrir chat interno
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="admin-panel h-100">
+                <div class="admin-panel-body">
+                    <h4 class="text-white mb-3">Atalhos rápidos</h4>
+
+                    <div class="d-grid gap-2">
+                        <a asp-action="RegistrarVenda" class="btn btn-primary">
+                            Registrar venda
+                        </a>
+
+                        <a asp-controller="Produto" asp-action="Catalogo" class="btn btn-outline-light">
+                            Ver catálogo
+                        </a>
+
+                        <a asp-controller="Pontos" asp-action="Index" class="btn btn-outline-info">
+                            Ver pontos
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

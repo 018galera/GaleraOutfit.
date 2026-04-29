@@ -1,0 +1,417 @@
+﻿.slot-wrapper {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 24px;
+    align-items: start;
+    min-height: calc(100vh - 170px);
+}
+
+.slot-left,
+.slot-right {
+    width: 100%;
+}
+
+.slot-header-badge {
+    display: inline-flex;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.10);
+    color: #fff;
+    font-size: .85rem;
+    font-weight: 700;
+    letter-spacing: .5px;
+}
+
+.slot-title {
+    font-size: clamp(2.4rem, 4vw, 4.2rem);
+    font-weight: 800;
+    margin-top: 18px;
+    margin-bottom: 10px;
+    color: #fff;
+    line-height: 1;
+}
+
+.slot-subtitle {
+    color: #b8bccb;
+    max-width: 650px;
+    line-height: 1.7;
+    margin-bottom: 0;
+}
+
+.slot-balance-card {
+    margin-top: 20px;
+    display: inline-flex;
+    align-items: end;
+    gap: 8px;
+    padding: 14px 20px;
+    border-radius: 18px;
+    background: linear-gradient(90deg, rgba(143,242,255,.96), rgba(102,216,255,.96));
+    color: #07131a;
+    font-weight: 800;
+    box-shadow: 0 18px 34px rgba(0,198,255,0.18);
+}
+
+    .slot-balance-card strong {
+        font-size: 1.8rem;
+        line-height: 1;
+    }
+
+.slot-machine-frame,
+.slot-history-card {
+    position: relative;
+    background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.03));
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 28px;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 26px 60px rgba(0,0,0,0.38);
+}
+
+.slot-machine-frame {
+    padding: 0 0 24px 0;
+    overflow: hidden;
+    transition: box-shadow .35s ease, transform .35s ease, border-color .35s ease;
+}
+
+    .slot-machine-frame.state-win {
+        box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 0 30px rgba(255,215,0,0.35), 0 0 80px rgba(123,47,247,0.28);
+        border-color: rgba(255,215,0,0.45);
+    }
+
+    .slot-machine-frame.state-lose {
+        box-shadow: 0 0 0 1px rgba(255,255,255,0.05), 0 0 24px rgba(255,77,103,0.18);
+        border-color: rgba(255,77,103,0.28);
+    }
+
+.slot-machine-top {
+    height: 8px;
+    background: linear-gradient(90deg, #7b2ff7, #00c6ff, #7b2ff7);
+    background-size: 200% 100%;
+    animation: slotFlow 4s linear infinite;
+}
+
+.slot-machine {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    padding: 28px;
+}
+
+.slot-column {
+    min-height: 190px;
+    border-radius: 24px;
+    border: 1px solid rgba(255,255,255,0.10);
+    background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03)), rgba(255,255,255,0.02);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 0 24px rgba(255,255,255,0.04), 0 12px 24px rgba(0,0,0,0.16);
+    overflow: hidden;
+    position: relative;
+}
+
+    .slot-column::before,
+    .slot-column::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 22px;
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    .slot-column::before {
+        top: 0;
+        background: linear-gradient(to bottom, rgba(0,0,0,0.35), transparent);
+    }
+
+    .slot-column::after {
+        bottom: 0;
+        background: linear-gradient(to top, rgba(0,0,0,0.35), transparent);
+    }
+
+.slot-symbol {
+    position: relative;
+    z-index: 2;
+    font-size: clamp(3rem, 5vw, 4.6rem);
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 0 18px rgba(0,198,255,0.28);
+    user-select: none;
+    transition: transform .25s ease, filter .25s ease;
+}
+
+.slot-spin-btn {
+    width: 100%;
+    min-height: 62px;
+    border: none;
+    border-radius: 18px;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: .8px;
+    color: #fff;
+    background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+    box-shadow: 0 16px 30px rgba(123,47,247,0.24);
+    transition: .25s ease;
+}
+
+    .slot-spin-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .slot-spin-btn:disabled {
+        opacity: .7;
+        cursor: not-allowed;
+    }
+
+.slot-result {
+    padding: 18px 28px 0 28px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.05rem;
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.efeito-ganho,
+.efeito-perda {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(1.6rem, 4vw, 3rem);
+    font-weight: 900;
+    letter-spacing: 1px;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(.85);
+}
+
+.efeito-ganho {
+    color: #fff6b5;
+    text-shadow: 0 0 16px rgba(255,215,0,0.55), 0 0 36px rgba(255,255,255,0.25);
+}
+
+.efeito-perda {
+    color: #ffd4dc;
+    text-shadow: 0 0 16px rgba(255,77,103,0.45);
+}
+
+.efeito-ganho.show {
+    animation: efeitoGanhoAnim 1.3s ease;
+}
+
+.efeito-perda.show {
+    animation: efeitoPerdaAnim 1.2s ease;
+}
+
+.win-pop {
+    animation: winPop .55s ease 2;
+}
+
+.lose-drop {
+    animation: loseDrop .5s ease 1;
+}
+
+.slot-prizes {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 24px;
+    padding: 22px;
+}
+
+.prize-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.prize-chip {
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #fff;
+    font-weight: 600;
+}
+
+.slot-history-card {
+    padding: 24px;
+    min-height: 100%;
+}
+
+.slot-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.slot-history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+    .slot-history-item strong {
+        display: block;
+        color: #fff;
+    }
+
+    .slot-history-item small {
+        color: #aeb4c8;
+    }
+
+.history-badge {
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+    .history-badge.win {
+        background: rgba(25,211,126,0.14);
+        color: #7df0b9;
+    }
+
+    .history-badge.lose {
+        background: rgba(255,77,103,0.14);
+        color: #ff9aac;
+    }
+
+@keyframes slotFlow {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    100% {
+        background-position: 200% 50%;
+    }
+}
+
+@keyframes winPop {
+    0% {
+        transform: scale(1);
+        filter: brightness(1);
+    }
+
+    50% {
+        transform: scale(1.18);
+        filter: brightness(1.45);
+    }
+
+    100% {
+        transform: scale(1);
+        filter: brightness(1);
+    }
+}
+
+@keyframes loseDrop {
+    0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+    }
+
+    30% {
+        transform: translateY(10px) rotate(-4deg);
+        opacity: .85;
+    }
+
+    60% {
+        transform: translateY(0) rotate(4deg);
+        opacity: .95;
+    }
+
+    100% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+    }
+}
+
+@keyframes efeitoGanhoAnim {
+    0% {
+        opacity: 0;
+        transform: scale(.6);
+    }
+
+    20% {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+
+    70% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.08);
+    }
+}
+
+@keyframes efeitoPerdaAnim {
+    0% {
+        opacity: 0;
+        transform: translateY(-10px) scale(.9);
+    }
+
+    20% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+    70% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(8px) scale(.98);
+    }
+}
+
+@media (max-width: 991px) {
+    .slot-wrapper {
+        grid-template-columns: 1fr;
+        min-height: auto;
+    }
+
+    .slot-machine {
+        gap: 12px;
+        padding: 20px;
+    }
+
+    .slot-column {
+        min-height: 140px;
+    }
+
+    .slot-result {
+        padding: 16px 20px 0 20px;
+    }
+}
+
+@media (max-width: 576px) {
+    .prize-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .slot-machine {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .slot-column {
+        min-height: 110px;
+        border-radius: 18px;
+    }
+}

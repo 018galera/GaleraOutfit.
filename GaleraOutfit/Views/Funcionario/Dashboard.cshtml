@@ -1,0 +1,375 @@
+﻿@{
+    ViewData["Title"] = "Dashboard Funcionário";
+    Layout = null;
+    decimal vendasHoje = ViewBag.VendasHoje ?? 0;
+    decimal vendasSemana = ViewBag.VendasSemana ?? 0;
+    decimal vendasMes = ViewBag.VendasMes ?? 0;
+    int pedidosPendentes = ViewBag.PedidosPendentes ?? 0;
+    int produtosEstoque = ViewBag.ProdutosEstoque ?? 0;
+    decimal metaMensal = ViewBag.MetaMensal ?? 0;
+    decimal vendasFuncionarioMes = ViewBag.VendasFuncionarioMes ?? 0;
+    decimal percentualMeta = ViewBag.PercentualMeta ?? 0;
+    string nomeFuncionario = ViewBag.NomeFuncionario ?? "Funcionário";
+}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, height=device-height, user-scalable=no" />
+    <title>@ViewData["Title"] - GaleraOutfit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .navbar {
+            background: rgba(10,10,18,0.95);
+            backdrop-filter: blur(20px);
+            padding: 12px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .logo-main {
+            color: white;
+        }
+
+        .logo-accent {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+            .nav-links a {
+                color: #b0b5c8;
+                text-decoration: none;
+                transition: 0.3s;
+                font-size: 0.9rem;
+            }
+
+                .nav-links a:hover {
+                    color: #00c6ff;
+                }
+
+        .logout-btn {
+            background: linear-gradient(90deg, #ff4d67, #ff7777);
+            border: none;
+            padding: 6px 18px;
+            border-radius: 30px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .user-pill {
+            background: rgba(255,255,255,0.1);
+            padding: 6px 15px;
+            border-radius: 30px;
+            color: white;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 30px;
+            overflow: hidden;
+        }
+
+        .dashboard-header {
+            margin-bottom: 20px;
+            animation: fadeInDown 0.5s ease;
+        }
+
+            .dashboard-header h1 {
+                color: white;
+                font-size: 1.8rem;
+            }
+
+            .dashboard-header p {
+                color: #8f95aa;
+            }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 18px;
+            transition: 0.3s;
+            animation: fadeInUp 0.5s ease backwards;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+                border-color: rgba(123,47,247,0.4);
+                background: rgba(255,255,255,0.05);
+            }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: white;
+        }
+
+        .stat-label {
+            color: #8f95aa;
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+
+        .meta-card {
+            background: linear-gradient(135deg, rgba(123,47,247,0.15), rgba(0,198,255,0.1));
+            border-radius: 20px;
+            padding: 18px 25px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255,255,255,0.08);
+            animation: fadeInUp 0.5s ease 0.1s backwards;
+        }
+
+        .meta-title {
+            color: white;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.1);
+            border-radius: 30px;
+            height: 12px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            width: @percentualMeta %;
+            height: 100%;
+            border-radius: 30px;
+            transition: width 1s ease;
+        }
+
+        .meta-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            color: #b0b5c8;
+            font-size: 0.85rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .chart-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+            .chart-card h3 {
+                color: white;
+                font-size: 1rem;
+                margin-bottom: 15px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+        .chart-container {
+            flex: 1;
+            position: relative;
+        }
+
+        canvas {
+            max-height: 220px;
+            width: 100% !important;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 10px 18px;
+            border-radius: 30px;
+            color: white;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .action-btn:hover {
+                background: rgba(123,47,247,0.3);
+                border-color: #7b2ff7;
+                transform: translateY(-2px);
+            }
+
+        @@keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@media (max-width: 1000px) {
+            .cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/Home" class="logo"><span class="logo-main">GALERA</span><span class="logo-accent">OUTFIT</span></a>
+        <div class="nav-links">
+            <a href="/Funcionario/Dashboard"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="/Funcionario/Pedidos"><i class="fas fa-box"></i> Pedidos</a>
+            <a href="/Funcionario/AdicionarVenda"><i class="fas fa-cash-register"></i> Vender</a>
+            <a href="/Funcionario/Metas"><i class="fas fa-bullseye"></i> Metas</a>
+            <a href="/Funcionario/Produtos"><i class="fas fa-tshirt"></i> Produtos</a>
+            <a href="/Chat/Index"><i class="fas fa-comments"></i> Chat</a>
+            <span class="user-pill"><i class="fas fa-user"></i> @nomeFuncionario</span>
+            <form asp-controller="Auth" asp-action="Logout" method="post" style="display:inline;">@Html.AntiForgeryToken()<button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Sair</button></form>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="dashboard-header">
+            <h1>Olá, @nomeFuncionario! 👋</h1>
+            <p>Bem-vindo ao seu painel de controle</p>
+        </div>
+
+        <div class="cards-grid">
+            <div class="stat-card" style="animation-delay: 0s;"><div class="stat-icon"><i class="fas fa-calendar-day" style="color:#00c6ff;"></i></div><div class="stat-value">R$ @vendasHoje.ToString("N2")</div><div class="stat-label">Vendas Hoje</div></div>
+            <div class="stat-card" style="animation-delay: 0.05s;"><div class="stat-icon"><i class="fas fa-calendar-week" style="color:#7b2ff7;"></i></div><div class="stat-value">R$ @vendasSemana.ToString("N2")</div><div class="stat-label">Vendas Semana</div></div>
+            <div class="stat-card" style="animation-delay: 0.1s;"><div class="stat-icon"><i class="fas fa-calendar-alt" style="color:#ffb547;"></i></div><div class="stat-value">R$ @vendasMes.ToString("N2")</div><div class="stat-label">Vendas Mês</div></div>
+            <div class="stat-card" style="animation-delay: 0.15s;"><div class="stat-icon"><i class="fas fa-clock" style="color:#ff4d67;"></i></div><div class="stat-value">@pedidosPendentes</div><div class="stat-label">Pedidos Pendentes</div></div>
+            <div class="stat-card" style="animation-delay: 0.2s;"><div class="stat-icon"><i class="fas fa-boxes" style="color:#19d37e;"></i></div><div class="stat-value">@produtosEstoque</div><div class="stat-label">Produtos Estoque</div></div>
+        </div>
+
+        <div class="meta-card">
+            <div class="meta-title"><span><i class="fas fa-bullseye"></i> Minha Meta Mensal</span><span>R$ @vendasFuncionarioMes.ToString("N2") / R$ @metaMensal.ToString("N2")</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width: @percentualMeta%;"></div></div>
+            <div class="meta-stats"><span>💰 Faturamento: R$ @vendasFuncionarioMes.ToString("N2")</span><span>🎯 Progresso: @percentualMeta.ToString("N0")%</span><span>⚡ Falta: R$ @((metaMensal - vendasFuncionarioMes) > 0 ? (metaMensal - vendasFuncionarioMes).ToString("N2") : "0,00")</span></div>
+        </div>
+
+        <div class="charts-row">
+            <div class="chart-card"><h3><i class="fas fa-chart-line" style="color:#00c6ff;"></i> Faturamento Mensal</h3><div class="chart-container"><canvas id="salesChart"></canvas></div></div>
+            <div class="chart-card"><h3><i class="fas fa-chart-pie" style="color:#ffb547;"></i> Ações Rápidas</h3><div class="action-buttons"><a href="/Funcionario/AdicionarVenda" class="action-btn"><i class="fas fa-cash-register"></i> Registrar Venda</a><a href="/Funcionario/Pedidos" class="action-btn"><i class="fas fa-box"></i> Gerenciar Pedidos</a><a href="/Funcionario/Produtos" class="action-btn"><i class="fas fa-plus"></i> Adicionar Produto</a><a href="/Funcionario/Metas" class="action-btn"><i class="fas fa-chart-simple"></i> Ver Metas</a><a href="/Chat/Index" class="action-btn"><i class="fas fa-comments"></i> Chat Interno</a></div></div>
+        </div>
+    </div>
+
+    <script>
+        var meses = @Html.Raw(ViewBag.Meses ?? "[]");
+        var valores = @Html.Raw(ViewBag.Valores ?? "[]");
+        if(meses.length && valores.length){
+            new Chart(document.getElementById('salesChart'), { type: 'line', data: { labels: meses, datasets: [{ label: 'Faturamento (R$)', data: valores, borderColor: '#00c6ff', backgroundColor: 'rgba(0,198,255,0.1)', tension: 0.4, fill: true }] }, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: '#fff' } } }, scales: { x: { ticks: { color: '#b0b5c8' } }, y: { ticks: { color: '#b0b5c8' } } } } });
+        }
+        for(var i=0;i<30;i++){var p=document.createElement('div');p.style.position='fixed';p.style.width='2px';p.style.height='2px';p.style.background='rgba(123,47,247,0.3)';p.style.borderRadius='50%';p.style.pointerEvents='none';p.style.left=Math.random()*100+'%';p.style.animation='floatParticle '+(8+Math.random()*10)+'s linear infinite';document.body.appendChild(p);}
+        var style=document.createElement('style');style.textContent='@@keyframes floatParticle{0%{transform:translateY(100vh);opacity:0;}10%{opacity:0.5;}90%{opacity:0.5;}100%{transform:translateY(-100vh);opacity:0;}}';document.head.appendChild(style);
+    </script>
+</body>
+</html>

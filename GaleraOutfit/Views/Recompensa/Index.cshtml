@@ -1,0 +1,139 @@
+﻿@model List<GaleraOutfit.Models.Recompensa>
+
+@{
+    ViewData["Title"] = "Loja de Pontos";
+    var historico = ViewBag.Historico as List<GaleraOutfit.Models.ResgateRecompensa>;
+    int pontos = ViewBag.PontosUsuario ?? 0;
+}
+
+<div class="container py-4">
+
+    <!-- TOPO -->
+    <div class="slot-header-badge mb-3">LOJA DE RECOMPENSAS</div>
+
+    <h1 class="slot-title">Troque seus pontos</h1>
+
+    <p class="slot-subtitle">
+        Utilize seus pontos acumulados para desbloquear produtos exclusivos.
+    </p>
+
+    <div class="slot-balance-card mb-4">
+        <span>Seus pontos</span>
+        <strong>@pontos</strong>
+    </div>
+
+    <!-- ALERTAS -->
+    @if (TempData["Sucesso"] != null)
+    {
+        <div class="alert alert-success">@TempData["Sucesso"]</div>
+    }
+
+    @if (TempData["Erro"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Erro"]</div>
+    }
+
+    <!-- RECOMPENSAS -->
+    <div class="row g-4">
+        @foreach (var item in Model)
+        {
+            <div class="col-lg-3">
+                <div class="product-card h-100">
+
+                    <div class="position-relative">
+                        <img src="@item.ImagemUrl" style="width:100%; height:260px; object-fit:cover;" />
+
+                        <span class="badge bg-info position-absolute top-0 end-0 m-2">
+                            @item.PontosNecessarios pts
+                        </span>
+                    </div>
+
+                    <div class="p-3 d-flex flex-column h-100">
+                        <h5 class="text-white">@item.Nome</h5>
+
+                        <p class="text-secondary small">
+                            @item.Descricao
+                        </p>
+
+                        <div class="mt-auto">
+
+                            @if (pontos >= item.PontosNecessarios)
+                            {
+                                <form asp-action="Resgatar" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="recompensaId" value="@item.Id" />
+
+                                    <button class="btn btn-primary w-100">
+                                        Resgatar
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <button class="btn btn-secondary w-100" disabled>
+                                    Pontos insuficientes
+                                </button>
+                            }
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- HISTÓRICO -->
+    <div class="admin-panel mt-5">
+        <div class="admin-panel-body">
+            <h4 class="text-white mb-3">Histórico de Resgates</h4>
+
+            @if (historico != null && historico.Any())
+            {
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Recompensa</th>
+                                <th>Pontos</th>
+                                <th>Data</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var h in historico)
+                            {
+                                <tr>
+                                    <td>@h.Recompensa?.Nome</td>
+                                    <td>@h.PontosUtilizados</td>
+                                    <td>@h.DataResgate.ToString("dd/MM/yyyy HH:mm")</td>
+
+                                    <td>
+                                        @if (h.Status == "Pendente")
+                                        {
+                                            <span class="admin-status-badge admin-offer-on">
+                                                Pendente
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="admin-status-badge admin-status-active">
+                                                Concluído
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-secondary">Nenhum resgate realizado ainda.</p>
+            }
+        </div>
+    </div>
+
+</div>

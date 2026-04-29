@@ -1,0 +1,444 @@
+﻿@model GaleraOutfit.Models.ViewModels.ProdutoViewModel
+@{
+    ViewData["Title"] = "Criar Produto";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>@ViewData["Title"] - GaleraOutfit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background: rgba(10,10,18,0.95);
+            backdrop-filter: blur(20px);
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .logo-main {
+            color: white;
+        }
+
+        .logo-accent {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+            .nav-links a {
+                color: #b0b5c8;
+                text-decoration: none;
+                font-size: 0.9rem;
+                transition: 0.3s;
+            }
+
+                .nav-links a:hover {
+                    color: #00c6ff;
+                }
+
+        .logout-btn {
+            background: linear-gradient(90deg, #ff4d67, #ff7777);
+            border: none;
+            padding: 6px 18px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .form-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 32px;
+            padding: 35px;
+            max-width: 1000px;
+            width: 100%;
+            animation: fadeInUp 0.5s ease;
+        }
+
+            .form-card h2 {
+                color: white;
+                margin-bottom: 25px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-size: 1.5rem;
+            }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+            .form-group label {
+                display: block;
+                color: #b0b5c8;
+                margin-bottom: 8px;
+                font-size: 0.85rem;
+                font-weight: 500;
+            }
+
+                .form-group label i {
+                    margin-right: 6px;
+                    color: #00c6ff;
+                }
+
+            .form-group input, .form-group select, .form-group textarea {
+                width: 100%;
+                padding: 12px 16px;
+                background: rgba(255,255,255,0.05);
+                border: 1px solid rgba(255,255,255,0.1);
+                border-radius: 28px;
+                color: white;
+                font-size: 0.95rem;
+                transition: 0.3s;
+            }
+
+                .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+                    outline: none;
+                    border-color: #7b2ff7;
+                    box-shadow: 0 0 15px rgba(123,47,247,0.3);
+                }
+
+        .variacoes-section {
+            background: rgba(255,255,255,0.03);
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+            .variacoes-section h3 {
+                color: white;
+                margin-bottom: 15px;
+                font-size: 1.1rem;
+            }
+
+        .variacao-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 0.5fr;
+            gap: 15px;
+            margin-bottom: 15px;
+            align-items: end;
+        }
+
+        .btn-add-variacao {
+            background: #19d37e;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn-remove-variacao {
+            background: #ff4d67;
+            border: none;
+            padding: 10px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .checkbox-group {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 5px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+            cursor: pointer;
+        }
+
+            .checkbox-item input {
+                width: 18px;
+                height: 18px;
+                accent-color: #7b2ff7;
+            }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .btn-submit {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+            .btn-submit:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 25px rgba(123,47,247,0.4);
+            }
+
+        .btn-cancel {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 12px 28px;
+            border-radius: 40px;
+            color: white;
+            text-decoration: none;
+            transition: 0.3s;
+            text-align: center;
+        }
+
+            .btn-cancel:hover {
+                background: rgba(255,255,255,0.2);
+            }
+
+        .alert {
+            padding: 12px 18px;
+            border-radius: 28px;
+            margin-bottom: 20px;
+        }
+
+        .alert-danger {
+            background: rgba(255,77,103,0.15);
+            color: #ff9aac;
+            border: 1px solid rgba(255,77,103,0.3);
+        }
+
+        @@keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: span 1;
+            }
+
+            .variacao-row {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .navbar {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/Home" class="logo"><span class="logo-main">GALERA</span><span class="logo-accent">OUTFIT</span></a>
+        <div class="nav-links">
+            <a href="/Funcionario/Dashboard">Dashboard</a>
+            <a href="/Funcionario/Pedidos">Pedidos</a>
+            <a href="/Funcionario/AdicionarVenda">Vender</a>
+            <a href="/Funcionario/Metas">Metas</a>
+            <a href="/Funcionario/Produtos">Produtos</a>
+            <a href="/Chat/Index">Chat</a>
+            <form asp-controller="Auth" asp-action="Logout" method="post" style="display:inline;">@Html.AntiForgeryToken()<button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Sair</button></form>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="form-card">
+            <h2><i class="fas fa-plus-circle" style="color:#00c6ff;"></i> Criar Novo Produto</h2>
+
+            @if (TempData["Erro"] != null)
+            {
+                <div class="alert alert-danger">@TempData["Erro"]</div>
+            }
+
+            <form method="post" action="/Funcionario/CriarProduto" enctype="multipart/form-data" id="produtoForm">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label><i class="fas fa-tag"></i> Nome do Produto *</label>
+                        <input asp-for="Nome" placeholder="Ex: Camiseta Premium Dark" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-layer-group"></i> Categoria *</label>
+                        <select asp-for="CategoriaId" asp-items="Model.Categorias" required>
+                            <option value="">Selecione uma categoria</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-venus-mars"></i> Gênero *</label>
+                        <select asp-for="Genero" required>
+                            <option value="">Selecione</option>
+                            <option value="Masculino">Masculino</option>
+                            <option value="Feminino">Feminino</option>
+                            <option value="Unissex">Unissex</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-dollar-sign"></i> Preço (R$) *</label>
+                        <input asp-for="Preco" type="number" step="0.01" placeholder="0,00" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-tags"></i> Preço Promocional (R$)</label>
+                        <input asp-for="PrecoPromocional" type="number" step="0.01" placeholder="0,00" />
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label><i class="fas fa-image"></i> Imagem do Produto</label>
+                        <input asp-for="ImagemArquivo" type="file" accept="image/*" />
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label><i class="fas fa-align-left"></i> Descrição Curta</label>
+                        <textarea asp-for="DescricaoCurta" rows="2" placeholder="Breve descrição do produto"></textarea>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label><i class="fas fa-file-alt"></i> Descrição Completa</label>
+                        <textarea asp-for="DescricaoCompleta" rows="4" placeholder="Descrição detalhada do produto"></textarea>
+                    </div>
+
+                    <!-- SEÇÃO DE VARIAÇÕES E ESTOQUE -->
+                    <div class="full-width variacoes-section">
+                        <h3><i class="fas fa-palette"></i> Variações e Estoque</h3>
+                        <div id="variacoesContainer">
+                            <div class="variacao-row" id="variacaoTemplate">
+                                <input type="text" name="Variacoes[0].Cor" placeholder="Cor (ex: Preto)" class="variacao-cor" />
+                                <input type="text" name="Variacoes[0].Tamanho" placeholder="Tamanho (ex: G, M, 40)" class="variacao-tamanho" />
+                                <input type="number" name="Variacoes[0].Estoque" placeholder="Estoque" min="0" class="variacao-estoque" />
+                                <button type="button" class="btn-remove-variacao" onclick="removerVariacao(this)">Remover</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-add-variacao" onclick="adicionarVariacao()"><i class="fas fa-plus"></i> Adicionar Variação</button>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <div class="checkbox-group">
+                            <label class="checkbox-item"><input asp-for="Ativo" checked /> Produto Ativo</label>
+                            <label class="checkbox-item"><input asp-for="Destaque" /> Produto em Destaque</label>
+                            <label class="checkbox-item"><input asp-for="Oferta" /> Produto em Oferta</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a href="/Funcionario/Produtos" class="btn-cancel">Cancelar</a>
+                    <button type="submit" class="btn-submit">Salvar Produto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        var variacaoIndex = 1;
+
+        function adicionarVariacao() {
+            var container = document.getElementById('variacoesContainer');
+            var template = document.getElementById('variacaoTemplate').cloneNode(true);
+            template.id = '';
+            template.querySelector('.variacao-cor').name = 'Variacoes[' + variacaoIndex + '].Cor';
+            template.querySelector('.variacao-tamanho').name = 'Variacoes[' + variacaoIndex + '].Tamanho';
+            template.querySelector('.variacao-estoque').name = 'Variacoes[' + variacaoIndex + '].Estoque';
+            template.querySelector('.variacao-cor').value = '';
+            template.querySelector('.variacao-tamanho').value = '';
+            template.querySelector('.variacao-estoque').value = '';
+            template.style.display = 'grid';
+            container.appendChild(template);
+            variacaoIndex++;
+        }
+
+        function removerVariacao(btn) {
+            var row = btn.parentElement;
+            if (document.querySelectorAll('.variacao-row').length > 1) {
+                row.remove();
+            } else {
+                alert('Pelo menos uma variação é necessária');
+            }
+        }
+    </script>
+</body>
+</html>

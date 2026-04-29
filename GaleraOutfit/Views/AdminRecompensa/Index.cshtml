@@ -1,0 +1,48 @@
+﻿@model List<GaleraOutfit.Models.Recompensa>
+
+<h1 class="text-white mb-4">Recompensas</h1>
+
+<a asp-action="Criar" class="btn btn-primary mb-3">Nova Recompensa</a>
+
+<div class="admin-panel">
+    <div class="admin-panel-body">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Imagem</th>
+                    <th>Nome</th>
+                    <th>Pontos</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>
+                            <img src="@r.ImagemUrl" class="admin-thumb" />
+                        </td>
+
+                        <td>@r.Nome</td>
+                        <td>@r.PontosNecessarios</td>
+
+                        <td>
+                            @(r.Ativo ? "Ativo" : "Inativo")
+                        </td>
+
+                        <td>
+                            <a asp-action="Editar" asp-route-id="@r.Id" class="btn btn-warning btn-sm">Editar</a>
+
+                            <form asp-action="Excluir" method="post" style="display:inline;">
+                                <input type="hidden" name="id" value="@r.Id" />
+                                <button class="btn btn-danger btn-sm">Excluir</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

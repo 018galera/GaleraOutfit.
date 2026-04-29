@@ -1,0 +1,329 @@
+﻿@using GaleraOutfit.Models
+@{
+    ViewData["Title"] = "Gerenciar Produtos";
+    Layout = null;
+    var produtos = ViewBag.Produtos as List<Produto> ?? new List<Produto>();
+}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>@ViewData["Title"] - GaleraOutfit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background: rgba(10,10,18,0.95);
+            backdrop-filter: blur(20px);
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .logo-main {
+            color: white;
+        }
+
+        .logo-accent {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+            .nav-links a {
+                color: #b0b5c8;
+                text-decoration: none;
+                font-size: 0.9rem;
+                transition: 0.3s;
+            }
+
+                .nav-links a:hover {
+                    color: #00c6ff;
+                }
+
+        .logout-btn {
+            background: linear-gradient(90deg, #ff4d67, #ff7777);
+            border: none;
+            padding: 6px 18px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .main-container {
+            flex: 1;
+            padding: 20px 30px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .btn-add {
+            background: linear-gradient(90deg, #19d37e, #0f9e5e);
+            padding: 10px 20px;
+            border-radius: 30px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .btn-add:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(25,211,126,0.4);
+            }
+
+        .table-container {
+            flex: 1;
+            overflow-y: auto;
+            background: rgba(255,255,255,0.03);
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            color: #b0b5c8;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        td {
+            padding: 12px;
+            color: white;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            vertical-align: middle;
+        }
+
+        .product-img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .btn-edit {
+            background: #ffb547;
+            border: none;
+            padding: 6px 15px;
+            border-radius: 20px;
+            color: #1a1a2e;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-right: 8px;
+            transition: 0.3s;
+        }
+
+            .btn-edit:hover {
+                transform: scale(1.02);
+            }
+
+        .btn-delete {
+            background: #ff4d67;
+            border: none;
+            padding: 6px 15px;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: 0.3s;
+        }
+
+            .btn-delete:hover {
+                transform: scale(1.02);
+            }
+
+        .badge-active {
+            background: #2ecc71;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            display: inline-block;
+        }
+
+        .badge-inactive {
+            background: #ff4d67;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            display: inline-block;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .alert-success {
+            background: rgba(25,211,126,0.15);
+            color: #7df0b9;
+            border: 1px solid rgba(25,211,126,0.3);
+        }
+
+        .alert-danger {
+            background: rgba(255,77,103,0.15);
+            color: #ff9aac;
+            border: 1px solid rgba(255,77,103,0.3);
+        }
+
+        @@media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .table-container {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 700px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/Home" class="logo"><span class="logo-main">GALERA</span><span class="logo-accent">OUTFIT</span></a>
+        <div class="nav-links">
+            <a href="/Funcionario/Dashboard">Dashboard</a>
+            <a href="/Funcionario/Pedidos">Pedidos</a>
+            <a href="/Funcionario/AdicionarVenda">Vender</a>
+            <a href="/Funcionario/Metas">Metas</a>
+            <a href="/Chat/Index">Chat</a>
+            <form asp-controller="Auth" asp-action="Logout" method="post" style="display:inline;">@Html.AntiForgeryToken()<button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Sair</button></form>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="header-actions">
+            <h2 style="color:white;"><i class="fas fa-tshirt" style="color:#00c6ff;"></i> Produtos</h2>
+            <a href="/Funcionario/CriarProduto" class="btn-add"><i class="fas fa-plus"></i> Novo Produto</a>
+        </div>
+
+        @if (TempData["Sucesso"] != null)
+        {
+            <div class="alert alert-success">@TempData["Sucesso"]</div>
+        }
+        @if (TempData["Erro"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Erro"]</div>
+        }
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Imagem</th>
+                        <th>Nome</th>
+                        <th>Categoria</th>
+                        <th>Preço</th>
+                        <th>Estoque</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in produtos)
+                    {
+                        var img = p.Imagens?.FirstOrDefault();
+                        var estoque = p.Variacoes?.Sum(v => v.Estoque) ?? 0;
+                        <tr>
+                            <td>
+                                @if (img != null)
+                                {
+                                    <img src="@img.Url" class="product-img" alt="@p.Nome" />
+                                }
+                                else
+                                {
+                                    <div style="width:50px;height:50px;background:rgba(255,255,255,0.05);border-radius:12px;display:flex;align-items:center;justify-content:center;">
+                                        <i class="fas fa-tshirt" style="color:#8f95aa;"></i>
+                                    </div>
+                                }
+                            </td>
+                            <td style="font-weight:600;">@p.Nome</td>
+                            <td>@p.Categoria?.Nome</td>
+                            <td style="color:#00c6ff; font-weight:700;">R$ @p.Preco.ToString("N2")</td>
+                            <td>@estoque</td>
+                            <td>
+                                <span class="@(p.Ativo ? "badge-active" : "badge-inactive")">
+                                    @(p.Ativo ? "Ativo" : "Inativo")
+                                </span>
+                            </td>
+                            <td>
+                                <a href="/Funcionario/EditarProduto/@p.Id" class="btn-edit"><i class="fas fa-edit"></i> Editar</a>
+                                <form method="post" action="/Funcionario/ExcluirProduto" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@p.Id" />
+                                    <button type="submit" class="btn-delete" onclick="return confirm('Deseja desativar este produto?')">
+                                        <i class="fas fa-trash"></i> Desativar
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

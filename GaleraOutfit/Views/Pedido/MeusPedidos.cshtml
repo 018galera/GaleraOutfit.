@@ -1,0 +1,332 @@
+﻿@using GaleraOutfit.Models
+@{
+    ViewData["Title"] = "Meus Pedidos";
+    Layout = null;
+    var pedidos = ViewBag.Pedidos as List<Pedido> ?? new List<Pedido>();
+}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>@ViewData["Title"] - GaleraOutfit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #1a1a2e;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .logo-main {
+            color: white;
+        }
+
+        .logo-accent {
+            color: #00c6ff;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+            .nav-links a {
+                color: #ccc;
+                text-decoration: none;
+                transition: 0.3s;
+            }
+
+                .nav-links a:hover {
+                    color: #00c6ff;
+                }
+
+        .logout-form {
+            display: inline-block;
+            margin: 0;
+        }
+
+        .logout-btn {
+            background: linear-gradient(90deg, #ff4d67, #ff7777);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+            .page-header h1 {
+                font-size: 1.8rem;
+                color: #1a1a2e;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .page-header p {
+                color: #666;
+                margin-top: 5px;
+            }
+
+        .orders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .order-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: 0.3s;
+        }
+
+            .order-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            }
+
+        .order-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .order-number {
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .order-status {
+            padding: 5px 15px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+            .order-status.confirmado {
+                background: #2ecc71;
+            }
+
+            .order-status.pago {
+                background: #2ecc71;
+            }
+
+            .order-status.preparado {
+                background: #f39c12;
+            }
+
+            .order-status.despachado {
+                background: #3498db;
+            }
+
+            .order-status.entregue {
+                background: #9b59b6;
+            }
+
+        .order-body {
+            padding: 20px;
+        }
+
+        .order-info {
+            margin-bottom: 15px;
+        }
+
+            .order-info p {
+                color: #555;
+                margin: 8px 0;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .order-info i {
+                width: 20px;
+                color: #667eea;
+            }
+
+        .order-total {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #2ecc71;
+            margin: 15px 0;
+        }
+
+        .btn-detail {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: center;
+            display: block;
+            text-decoration: none;
+        }
+
+            .btn-detail:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+            }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            background: white;
+            border-radius: 20px;
+        }
+
+            .empty-state i {
+                font-size: 4rem;
+                color: #ccc;
+                margin-bottom: 20px;
+            }
+
+            .empty-state h3 {
+                color: #555;
+                margin-bottom: 10px;
+            }
+
+            .empty-state p {
+                color: #999;
+                margin-bottom: 20px;
+            }
+
+        .alert {
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        @@media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .orders-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/Home" class="logo"><span class="logo-main">GALERA</span><span class="logo-accent">OUTFIT</span></a>
+        <div class="nav-links">
+            <a href="/Produto/Catalogo">Catálogo</a>
+            <a href="/Carrinho/Index">Carrinho</a>
+            <a href="/Pontos/Index">Pontos</a>
+            <a href="/Roleta/Index">Vault Spin</a>
+            <form asp-controller="Auth" asp-action="Logout" method="post" class="logout-form">@Html.AntiForgeryToken()<button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Sair</button></form>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="page-header">
+            <h1><i class="fas fa-box"></i> Meus Pedidos</h1>
+            <p>Acompanhe o status e os detalhes dos seus pedidos</p>
+        </div>
+
+        @if (TempData["Sucesso"] != null)
+        {
+            <div class="alert alert-success">@TempData["Sucesso"]</div>
+        }
+        @if (TempData["Erro"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Erro"]</div>
+        }
+
+        @if (pedidos != null && pedidos.Any())
+        {
+            <div class="orders-grid">
+                @foreach (var pedido in pedidos)
+                {
+                    <div class="order-card">
+                        <div class="order-header">
+                            <span class="order-number"><i class="fas fa-receipt"></i> Pedido #@pedido.Id</span>
+                            <span class="order-status @pedido.Status.ToLower()">@pedido.Status</span>
+                        </div>
+                        <div class="order-body">
+                            <div class="order-info">
+                                <p><i class="fas fa-calendar"></i> @pedido.DataPedido.ToString("dd/MM/yyyy HH:mm")</p>
+                                <p><i class="fas fa-credit-card"></i> @pedido.MetodoPagamento</p>
+                                <p><i class="fas fa-map-marker-alt"></i> @pedido.Endereco, @pedido.Cidade - @pedido.Estado</p>
+                            </div>
+                            <div class="order-total">R$ @pedido.Total.ToString("N2")</div>
+                            <a href="/Pedido/Detalhe/@pedido.Id" class="btn-detail"><i class="fas fa-eye"></i> Ver detalhes do pedido</a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-shopping-bag"></i>
+                <h3>Nenhum pedido encontrado</h3>
+                <p>Você ainda não realizou nenhuma compra.</p>
+                <a href="/Produto/Catalogo" style="background: linear-gradient(90deg, #667eea, #764ba2); color: white; padding: 12px 28px; border-radius: 30px; text-decoration: none; display: inline-block;">Ir para o catálogo</a>
+            </div>
+        }
+    </div>
+</body>
+</html>

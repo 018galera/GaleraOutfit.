@@ -1,0 +1,398 @@
+﻿@using GaleraOutfit.Models
+@{
+    ViewData["Title"] = "Checkout";
+    Layout = null;
+    var itens = ViewBag.Itens as List<CarrinhoItem> ?? new List<CarrinhoItem>();
+    decimal total = ViewBag.Total ?? 0;
+}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, height=device-height, user-scalable=no" />
+    <title>@ViewData["Title"] - GaleraOutfit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .navbar {
+            background: rgba(10,10,18,0.95);
+            backdrop-filter: blur(20px);
+            padding: 15px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .logo-main {
+            color: white;
+        }
+
+        .logo-accent {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+            .nav-links a {
+                color: #b0b5c8;
+                text-decoration: none;
+                transition: 0.3s;
+            }
+
+                .nav-links a:hover {
+                    color: #00c6ff;
+                }
+
+        .nav-btn {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            padding: 8px 20px;
+            border-radius: 30px;
+            color: white !important;
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px 30px;
+            overflow: hidden;
+        }
+
+        .checkout-wrapper {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .checkout-grid {
+            display: grid;
+            grid-template-columns: 1fr 0.9fr;
+            gap: 30px;
+        }
+
+        .form-card, .summary-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 32px;
+            padding: 30px;
+            backdrop-filter: blur(20px);
+            transition: 0.3s;
+        }
+
+        .section-title {
+            color: white;
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .section-title i {
+                color: #00c6ff;
+            }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+            .input-group label {
+                display: block;
+                color: #8f95aa;
+                margin-bottom: 8px;
+                font-size: 0.85rem;
+                font-weight: 500;
+            }
+
+            .input-group input, .input-group select {
+                width: 100%;
+                padding: 14px 18px;
+                background: rgba(255,255,255,0.05);
+                border: 1px solid rgba(255,255,255,0.1);
+                border-radius: 28px;
+                color: white;
+                font-size: 0.95rem;
+                transition: 0.3s;
+            }
+
+                .input-group input:focus, .input-group select:focus {
+                    outline: none;
+                    border-color: #7b2ff7;
+                    box-shadow: 0 0 15px rgba(123,47,247,0.3);
+                }
+
+        .double-input {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+            .summary-item strong {
+                color: white;
+            }
+
+        .total {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+            .total .label {
+                color: #8f95aa;
+                font-size: 0.9rem;
+            }
+
+            .total .value {
+                font-size: 1.8rem;
+                font-weight: 800;
+                color: #00c6ff;
+            }
+
+        .btn-finalizar {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            border: none;
+            padding: 16px;
+            border-radius: 40px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+            margin-top: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+            .btn-finalizar:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 25px rgba(123,47,247,0.4);
+            }
+
+        .alert {
+            padding: 12px 20px;
+            border-radius: 28px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            animation: slideDown 0.4s ease-out;
+        }
+
+        .alert-danger {
+            background: rgba(255,77,103,0.15);
+            border: 1px solid rgba(255,77,103,0.3);
+            color: #ff9aac;
+        }
+
+        @@keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@media (max-width: 900px) {
+            .checkout-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .double-input {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/Home" class="logo"><span class="logo-main">GALERA</span><span class="logo-accent">OUTFIT</span></a>
+        <div class="nav-links">
+            <a href="/Produto/Catalogo">Catálogo</a>
+            <a href="/Carrinho/Index">Carrinho</a>
+            <a href="/Pedido/MeusPedidos">Pedidos</a>
+            <a href="/Auth/Logout" class="nav-btn">Sair</a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="checkout-wrapper">
+            @if (TempData["Erro"] != null)
+            {
+                <div class="alert alert-danger">@TempData["Erro"]</div>
+            }
+
+            @if (itens != null && itens.Any())
+            {
+                <div class="checkout-grid">
+                    <!-- Formulário de dados -->
+                    <div class="form-card">
+                        <h2 class="section-title"><i class="fas fa-user-edit"></i> Dados para entrega</h2>
+                        <form method="post" action="/Checkout/Finalizar" id="checkoutForm">
+                            @Html.AntiForgeryToken()
+                            <div class="input-group">
+                                <label><i class="fas fa-user"></i> Nome completo</label>
+                                <input type="text" name="nome" placeholder="Digite seu nome completo" required />
+                            </div>
+                            <div class="input-group">
+                                <label><i class="fas fa-map-marker-alt"></i> Endereço</label>
+                                <input type="text" name="endereco" placeholder="Rua, número, complemento" required />
+                            </div>
+                            <div class="double-input">
+                                <div class="input-group">
+                                    <label><i class="fas fa-city"></i> Cidade</label>
+                                    <input type="text" name="cidade" placeholder="Cidade" required />
+                                </div>
+                                <div class="input-group">
+                                    <label><i class="fas fa-map"></i> Estado</label>
+                                    <input type="text" name="estado" placeholder="UF" maxlength="2" required />
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label><i class="fas fa-mail-bulk"></i> CEP</label>
+                                <input type="text" name="cep" placeholder="00000-000" required />
+                            </div>
+                            <div class="input-group">
+                                <label><i class="fas fa-credit-card"></i> Forma de pagamento</label>
+                                <select name="metodoPagamento" required>
+                                    <option value="">Selecione</option>
+                                    <option value="PIX">PIX (10% de desconto)</option>
+                                    <option value="Cartão Crédito">Cartão de Crédito</option>
+                                    <option value="Cartão Débito">Cartão de Débito</option>
+                                    <option value="Boleto">Boleto (5% de desconto)</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn-finalizar"><i class="fas fa-check-circle"></i> Finalizar pedido</button>
+                        </form>
+                    </div>
+
+                    <!-- Resumo do pedido -->
+                    <div class="summary-card">
+                        <h2 class="section-title"><i class="fas fa-shopping-bag"></i> Resumo do pedido</h2>
+                        @foreach (var item in itens)
+                        {
+                            var preco = item.Produto?.PrecoPromocional ?? item.Produto?.Preco ?? 0;
+                            var subtotal = preco * item.Quantidade;
+                            <div class="summary-item">
+                                <div>
+                                    <strong>@item.Produto?.Nome</strong>
+                                    <div style="font-size:0.75rem; color:#8f95aa;">@item.ProdutoVariacao?.Cor - @item.ProdutoVariacao?.Tamanho</div>
+                                    <div style="font-size:0.75rem; color:#8f95aa;">Qtd: @item.Quantidade</div>
+                                </div>
+                                <span style="color:#00c6ff;">R$ @subtotal.ToString("N2")</span>
+                            </div>
+                        }
+                        <div class="summary-item total">
+                            <div class="label">Total do pedido</div>
+                            <div class="value">R$ @total.ToString("N2")</div>
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <a href="/Carrinho/Index" style="color:#7b2ff7; text-decoration:none;"><i class="fas fa-arrow-left"></i> Voltar ao carrinho</a>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="form-card">
+                    <div style="text-align:center; padding:50px; color:#8f95aa;">
+                        <i class="fas fa-shopping-basket" style="font-size:3rem; margin-bottom:15px;"></i>
+                        <h3>Carrinho vazio</h3>
+                        <p>Adicione produtos ao carrinho antes de finalizar a compra.</p>
+                        <a href="/Produto/Catalogo" style="color:#00c6ff; text-decoration:none;">Ir para o catálogo</a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            for (var i = 0; i < 30; i++) {
+                var p = document.createElement('div');
+                p.style.position = 'fixed';
+                p.style.width = '2px';
+                p.style.height = '2px';
+                p.style.background = 'rgba(123,47,247,0.4)';
+                p.style.borderRadius = '50%';
+                p.style.pointerEvents = 'none';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animation = 'floatParticle ' + (8 + Math.random() * 10) + 's linear infinite';
+                document.body.appendChild(p);
+            }
+            var style = document.createElement('style');
+            style.textContent = "@@keyframes floatParticle{0%{transform:translateY(100vh);opacity:0;}10%{opacity:0.5;}90%{opacity:0.5;}100%{transform:translateY(-100vh);opacity:0;}}";
+            document.head.appendChild(style);
+        })();
+    </script>
+</body>
+</html>

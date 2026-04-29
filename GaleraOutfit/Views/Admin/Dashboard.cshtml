@@ -1,0 +1,232 @@
+﻿@using GaleraOutfit.Models
+@{
+    ViewData["Title"] = "Dashboard Admin";
+    var pedidosRecentes = ViewBag.PedidosRecentes as List<Pedido>;
+}
+
+<div class="admin-topbar">
+    <div>
+        <h1 class="text-white mb-1">Dashboard Administrativo</h1>
+        <p class="text-secondary mb-0">Visão geral da GaleraOutfit.</p>
+    </div>
+
+    <a asp-controller="AdminProduto" asp-action="Criar" class="btn btn-primary px-4">
+        Novo produto
+    </a>
+</div>
+
+<div class="admin-grid-4 mb-4">
+    <div class="admin-panel metric-panel">
+        <div class="admin-panel-body">
+            <p class="metric-label">Produtos</p>
+            <div class="metric-value">@ViewBag.TotalProdutos</div>
+        </div>
+    </div>
+
+    <div class="admin-panel metric-panel">
+        <div class="admin-panel-body">
+            <p class="metric-label">Pedidos</p>
+            <div class="metric-value">@ViewBag.TotalPedidos</div>
+        </div>
+    </div>
+
+    <div class="admin-panel metric-panel">
+        <div class="admin-panel-body">
+            <p class="metric-label">Clientes</p>
+            <div class="metric-value">@ViewBag.TotalClientes</div>
+        </div>
+    </div>
+
+    <div class="admin-panel metric-panel">
+        <div class="admin-panel-body">
+            <p class="metric-label">Faturamento</p>
+            <div class="metric-value">R$ @(((decimal)ViewBag.FaturamentoTotal).ToString("N2"))</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="admin-panel">
+            <div class="admin-panel-body">
+                <h4 class="text-white mb-3">Faturamento dos últimos meses</h4>
+                <canvas id="graficoVendasMensais" height="130"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="admin-panel">
+            <div class="admin-panel-body">
+                <h4 class="text-white mb-3">Produtos mais vendidos</h4>
+                <canvas id="graficoProdutos" height="130"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="admin-panel">
+            <div class="admin-panel-body">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                    <div>
+                        <h4 class="text-white mb-1">Pedidos recentes</h4>
+                        <p class="text-secondary mb-0">Últimas movimentações do sistema.</p>
+                    </div>
+
+                    <a asp-controller="AdminPedido" asp-action="Index" class="btn btn-outline-light">
+                        Ver todos
+                    </a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Cliente</th>
+                                <th>Data</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (pedidosRecentes != null && pedidosRecentes.Any())
+                            {
+                                foreach (var pedido in pedidosRecentes)
+                                {
+                                    <tr>
+                                        <td>@pedido.Id</td>
+                                        <td>@pedido.NomeCliente</td>
+                                        <td>@pedido.DataPedido.ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td>R$ @pedido.Total.ToString("N2")</td>
+                                        <td>
+                                            @if (pedido.Status == "Pago")
+                                            {
+                                                <span class="badge bg-success">@pedido.Status</span>
+                                            }
+                                            else if (pedido.Status == "Despachado")
+                                            {
+                                                <span class="badge bg-info text-dark">@pedido.Status</span>
+                                            }
+                                            else if (pedido.Status == "Entregue")
+                                            {
+                                                <span class="badge bg-primary">@pedido.Status</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">@pedido.Status</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center text-secondary">Nenhum pedido encontrado.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="admin-panel mb-4">
+            <div class="admin-panel-body">
+                <h4 class="text-white mb-3">Atalhos</h4>
+                <div class="d-grid gap-2">
+                    <a asp-controller="AdminProduto" asp-action="Index" class="btn btn-outline-light">Produtos</a>
+                    <a asp-controller="AdminPedido" asp-action="Index" class="btn btn-outline-info">Pedidos</a>
+                    <a asp-controller="Chat" asp-action="Index" class="btn btn-outline-light">Chat interno</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-panel">
+            <div class="admin-panel-body">
+                <h4 class="text-white mb-3">Sistema</h4>
+                <p class="text-secondary mb-2">Painel com visão operacional e comercial.</p>
+                <p class="text-secondary mb-0">Agora com métricas visuais para tomada de decisão.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const labelsMeses = @Html.Raw(ViewBag.GraficoMesesLabels);
+        const valoresMeses = @Html.Raw(ViewBag.GraficoMesesValores);
+
+        const labelsProdutos = @Html.Raw(ViewBag.GraficoProdutosLabels);
+        const valoresProdutos = @Html.Raw(ViewBag.GraficoProdutosValores);
+
+        new Chart(document.getElementById('graficoVendasMensais'), {
+            type: 'line',
+            data: {
+                labels: labelsMeses,
+                datasets: [{
+                    label: 'Faturamento',
+                    data: valoresMeses,
+                    tension: 0.35,
+                    borderWidth: 3,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        labels: { color: '#ffffff' }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#b8bccb' },
+                        grid: { color: 'rgba(255,255,255,0.05)' }
+                    },
+                    y: {
+                        ticks: { color: '#b8bccb' },
+                        grid: { color: 'rgba(255,255,255,0.05)' }
+                    }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('graficoProdutos'), {
+            type: 'bar',
+            data: {
+                labels: labelsProdutos,
+                datasets: [{
+                    label: 'Quantidade vendida',
+                    data: valoresProdutos,
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        labels: { color: '#ffffff' }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#b8bccb' },
+                        grid: { color: 'rgba(255,255,255,0.05)' }
+                    },
+                    y: {
+                        ticks: { color: '#b8bccb' },
+                        grid: { color: 'rgba(255,255,255,0.05)' }
+                    }
+                }
+            }
+        });
+    </script>
+}

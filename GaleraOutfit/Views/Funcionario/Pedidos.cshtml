@@ -1,0 +1,334 @@
+﻿@using GaleraOutfit.Models
+@{
+    ViewData["Title"] = "Gerenciar Pedidos";
+    Layout = null;
+    var pedidos = ViewBag.Pedidos as List<Pedido> ?? new List<Pedido>();
+}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>@ViewData["Title"] - GaleraOutfit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background: rgba(10, 10, 18, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .logo-main {
+            color: white;
+        }
+
+        .logo-accent {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+            .nav-links a {
+                color: #b0b5c8;
+                text-decoration: none;
+                font-size: 0.9rem;
+                transition: 0.3s;
+            }
+
+                .nav-links a:hover {
+                    color: #00c6ff;
+                }
+
+        .logout-btn {
+            background: linear-gradient(90deg, #ff4d67, #ff7777);
+            border: none;
+            padding: 6px 18px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .main-container {
+            flex: 1;
+            padding: 20px 30px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page-header {
+            margin-bottom: 20px;
+        }
+
+            .page-header h1 {
+                color: white;
+                font-size: 1.6rem;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+        .table-container {
+            flex: 1;
+            overflow-y: auto;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 15px;
+            color: #b0b5c8;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        td {
+            padding: 15px;
+            color: white;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .status-select {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 6px 12px;
+            color: white;
+        }
+
+        .btn-update {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            border: none;
+            padding: 6px 15px;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+            .btn-update:hover {
+                transform: scale(1.02);
+            }
+
+        .badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-confirmado {
+            background: #3498db;
+        }
+
+        .badge-pago {
+            background: #2ecc71;
+        }
+
+        .badge-preparado {
+            background: #f39c12;
+        }
+
+        .badge-despachado {
+            background: #9b59b6;
+        }
+
+        .badge-entregue {
+            background: #1abc9c;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .alert-success {
+            background: rgba(25, 211, 126, 0.15);
+            color: #7df0b9;
+            border: 1px solid rgba(25, 211, 126, 0.3);
+        }
+
+        .alert-danger {
+            background: rgba(255, 77, 103, 0.15);
+            color: #ff9aac;
+            border: 1px solid rgba(255, 77, 103, 0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: #8f95aa;
+        }
+
+        @@media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .table-container {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 800px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/Home" class="logo">
+            <span class="logo-main">GALERA</span>
+            <span class="logo-accent">OUTFIT</span>
+        </a>
+        <div class="nav-links">
+            <a href="/Funcionario/Dashboard"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="/Funcionario/Pedidos"><i class="fas fa-box"></i> Pedidos</a>
+            <a href="/Funcionario/AdicionarVenda"><i class="fas fa-cash-register"></i> Vender</a>
+            <a href="/Funcionario/Metas"><i class="fas fa-bullseye"></i> Metas</a>
+            <a href="/Funcionario/Produtos"><i class="fas fa-tshirt"></i> Produtos</a>
+            <a href="/Chat/Index"><i class="fas fa-comments"></i> Chat</a>
+            <form asp-controller="Auth" asp-action="Logout" method="post" style="display: inline; margin: 0;">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Sair
+                </button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="page-header">
+            <h1>
+                <i class="fas fa-box" style="color: #00c6ff;"></i>
+                Gerenciar Pedidos
+            </h1>
+        </div>
+
+        @if (TempData["Sucesso"] != null)
+        {
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i> @TempData["Sucesso"]
+            </div>
+        }
+
+        @if (TempData["Erro"] != null)
+        {
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle"></i> @TempData["Erro"]
+            </div>
+        }
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Cliente</th>
+                        <th>Data</th>
+                        <th>Total</th>
+                        <th>Pagamento</th>
+                        <th>Status</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (pedidos.Count > 0)
+                    {
+                        foreach (var p in pedidos)
+                        {
+                            <tr>
+                                <td>@p.Id</td>
+                                <td>@p.NomeCliente</td>
+                                <td>@p.DataPedido.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td style="color: #00c6ff; font-weight: 700;">R$ @p.Total.ToString("N2")</td>
+                                <td>@p.MetodoPagamento</td>
+                                <td>
+                                    <span class="badge badge-@p.Status.ToLower()">@p.Status</span>
+                                </td>
+                                <td>
+                                    <form method="post" action="/Funcionario/AtualizarStatusPedido" style="display: flex; gap: 8px; align-items: center;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@p.Id" />
+                                        <select name="status" class="status-select">
+                                            <option value="Confirmado" selected="@(p.Status == "Confirmado")">Confirmado</option>
+                                            <option value="Pago" selected="@(p.Status == "Pago")">Pago</option>
+                                            <option value="Preparado" selected="@(p.Status == "Preparado")">Preparado</option>
+                                            <option value="Despachado" selected="@(p.Status == "Despachado")">Despachado</option>
+                                            <option value="Entregue" selected="@(p.Status == "Entregue")">Entregue</option>
+                                        </select>
+                                        <button type="submit" class="btn-update">
+                                            <i class="fas fa-sync-alt"></i> Atualizar
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="empty-state">
+                                <i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 10px;"></i>
+                                <p>Nenhum pedido encontrado</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

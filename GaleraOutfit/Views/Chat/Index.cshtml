@@ -1,0 +1,139 @@
+﻿@model List<GaleraOutfit.Models.ChatMensagem>
+@using GaleraOutfit.Models
+
+@{
+    ViewData["Title"] = "Chat Privado";
+    var usuarios = ViewBag.UsuariosChat as IList<ApplicationUser>;
+    var usuarioLogadoId = ViewBag.UsuarioLogadoId as string;
+    var usuarioLogadoNome = ViewBag.UsuarioLogadoNome as string;
+    var destinoId = ViewBag.DestinoId as string;
+}
+
+<div class="container py-5">
+    <div class="chat-shell">
+        <div class="chat-sidebar">
+            <h3>Chat Privado</h3>
+            <p>Converse diretamente com a equipe.</p>
+
+            <div class="chat-user-chip mb-3">@usuarioLogadoNome</div>
+
+            <div class="chat-contact-list">
+                @if (usuarios != null && usuarios.Any())
+                {
+                    foreach (var u in usuarios)
+                    {
+                        var ativo = destinoId == u.Id;
+
+                        <a asp-controller="Chat"
+                           asp-action="Index"
+                           asp-route-destinoId="@u.Id"
+                           class="chat-contact-item @(ativo ? "active" : "")">
+                            <strong>@u.NomeCompleto</strong>
+                            <small>@u.Email</small>
+                        </a>
+                    }
+                }
+                else
+                {
+                    <p class="text-secondary mb-0">Nenhum contato disponível.</p>
+                }
+            </div>
+        </div>
+
+        <div class="chat-main">
+            @if (string.IsNullOrEmpty(destinoId))
+            {
+                <div class="d-flex h-100 justify-content-center align-items-center text-secondary">
+                    Selecione um contato para iniciar a conversa.
+                </div>
+            }
+            else
+            {
+                <div id="chatMessages" class="chat-messages">
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var msg in Model)
+                        {
+                            var minhaMensagem = msg.RemetenteId == usuarioLogadoId;
+
+                            <div class="chat-bubble @(minhaMensagem ? "mine" : "")">
+                                <div class="chat-bubble-top">
+                                    <strong>@(minhaMensagem ? "Você" : "Contato")</strong>
+                                    <span>@msg.DataEnvio.ToString("HH:mm")</span>
+                                </div>
+                                <div class="chat-bubble-body">@msg.Mensagem</div>
+                            </div>
+                        }
+                    }
+                </div>
+
+                <form id="chatForm" class="chat-form">
+                    <input type="hidden" id="chatUsuarioId" value="@usuarioLogadoId" />
+                    <input type="hidden" id="chatUsuarioNome" value="@usuarioLogadoNome" />
+                    <input type="hidden" id="chatDestinoId" value="@destinoId" />
+                    <input type="hidden" id="chatCanal" value="chat-@(usuarioLogadoId!.CompareTo(destinoId) < 0 ? $"{usuarioLogadoId}-{destinoId}" : $"{destinoId}-{usuarioLogadoId}")" />
+                    <input type="text" id="chatInput" placeholder="Digite sua mensagem..." autocomplete="off" />
+                    <button type="submit">Enviar</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const form = document.getElementById("chatForm");
+    if (form) {
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/chatHub")
+            .build();
+
+        const canal = document.getElementById("chatCanal").value;
+        const usuarioId = document.getElementById("chatUsuarioId").value;
+        const usuarioNome = document.getElementById("chatUsuarioNome").value;
+        const destinoId = document.getElementById("chatDestinoId").value;
+        const input = document.getElementById("chatInput");
+        const messages = document.getElementById("chatMessages");
+
+            function appendMessage(remetenteId, nome, texto, hora) {const minhaMensagem = remetenteId === usuarioId;
+
+                const item = document.createElement("div");
+                item.className = "chat-bubble" + (minhaMensagem ? " mine" : "");
+
+                item.innerHTML = `
+                    <div class="chat-bubble-top">
+                        <strong>${minhaMensagem ? "Você" : nome}</strong>
+                        <span>${hora}</span>
+                    </div>
+                    <div class="chat-bubble-body">${texto}</div>
+                `;
+
+                messages.appendChild(item);
+                messages.scrollTop = messages.scrollHeight;
+            }
+
+            connection.on("ReceberMensagemPrivada", (remetenteId, nome, texto, hora) => {
+                appendMessage(remetenteId, nome, texto, hora);
+            });
+
+            async function iniciar() {
+                await connection.start();
+                await connection.invoke("EntrarNoCanalPrivado", canal);
+                messages.scrollTop = messages.scrollHeight;
+            }
+
+            iniciar();
+
+            form.addEventListener("submit", async function(e) {
+                e.preventDefault();
+
+                const texto = input.value.trim();
+                if (!texto) return;
+
+                await connection.invoke("EnviarMensagemPrivada", canal, usuarioId, usuarioNome, destinoId, texto);
+                input.value = "";
+                input.focus();
+            });
+        }
+    </script>
+}
