@@ -14,15 +14,18 @@ namespace GaleraOutfit.Controllers
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly PontosService _pontosService;
+        private readonly ViaCepService _viaCepService; // ADICIONADO: Serviço ViaCEP
 
         public CheckoutController(
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
-            PontosService pontosService)
+            PontosService pontosService,
+            ViaCepService viaCepService) // ADICIONADO: Injeção do ViaCepService
         {
             _context = context;
             _userManager = userManager;
             _pontosService = pontosService;
+            _viaCepService = viaCepService; // ADICIONADO
         }
 
         [HttpGet]
@@ -51,6 +54,7 @@ namespace GaleraOutfit.Controllers
                     return RedirectToAction("Index", "Carrinho");
                 }
 
+                // Calcula o total para exibir
                 decimal total = 0;
                 foreach (var item in carrinho)
                 {
@@ -67,6 +71,28 @@ namespace GaleraOutfit.Controllers
                 TempData["Erro"] = $"Erro ao carregar checkout: {ex.Message}";
                 return RedirectToAction("Index", "Carrinho");
             }
+        }
+
+        // ======================= NOVO MÉTODO: BUSCAR ENDEREÇO POR CEP =======================
+        [HttpPost]
+        public async Task<IActionResult> BuscarEnderecoPorCep(string cep)
+        {
+            if (string.IsNullOrWhiteSpace(cep))
+                return Json(new { success = false, message = "CEP inválido!" });
+
+            var endereco = await _viaCepService.BuscarEnderecoPorCep(cep);
+
+            if (endereco == null)
+                return Json(new { success = false, message = "CEP não encontrado!" });
+
+            return Json(new
+            {
+                success = true,
+                logradouro = endereco.Logradouro ?? "",
+                bairro = endereco.Bairro ?? "",
+                cidade = endereco.Localidade ?? "",
+                estado = endereco.Uf ?? ""
+            });
         }
 
         [HttpPost]
@@ -101,6 +127,7 @@ namespace GaleraOutfit.Controllers
                     return RedirectToAction("Index", "Carrinho");
                 }
 
+                // Validação dos campos obrigatórios
                 if (string.IsNullOrWhiteSpace(nome) || string.IsNullOrWhiteSpace(endereco) ||
                     string.IsNullOrWhiteSpace(cidade) || string.IsNullOrWhiteSpace(estado) ||
                     string.IsNullOrWhiteSpace(cep) || string.IsNullOrWhiteSpace(metodoPagamento))
@@ -113,6 +140,7 @@ namespace GaleraOutfit.Controllers
 
                 decimal total = 0;
 
+                // Verifica estoque e calcula total
                 foreach (var item in carrinho)
                 {
                     if (item.Produto == null || item.ProdutoVariacao == null)
@@ -133,6 +161,7 @@ namespace GaleraOutfit.Controllers
                     total += preco * item.Quantidade;
                 }
 
+                // Aplica desconto baseado no método de pagamento
                 decimal desconto = 0;
                 if (metodoPagamento == "PIX")
                 {
@@ -145,6 +174,7 @@ namespace GaleraOutfit.Controllers
                     total -= desconto;
                 }
 
+                // Cria o pedido (sem o campo Bairro)
                 var pedido = new Pedido
                 {
                     UsuarioId = usuario.Id,
@@ -162,6 +192,7 @@ namespace GaleraOutfit.Controllers
                 _context.Pedidos.Add(pedido);
                 await _context.SaveChangesAsync();
 
+                // Adiciona os itens do pedido e atualiza estoque
                 foreach (var item in carrinho)
                 {
                     var preco = item.Produto.PrecoPromocional ?? item.Produto.Preco;
@@ -179,16 +210,17 @@ namespace GaleraOutfit.Controllers
                     item.ProdutoVariacao.Estoque -= item.Quantidade;
                 }
 
+                // Remove os itens do carrinho
                 _context.CarrinhoItens.RemoveRange(carrinho);
                 await _context.SaveChangesAsync();
 
+                // Adiciona pontos ao usuário
                 int pontosGanhos = (int)(total / 10);
                 if (pontosGanhos > 0)
                 {
                     await _pontosService.AdicionarPontosAsync(usuario.Id, pontosGanhos, $"Compra realizada - Pedido #{pedido.Id}");
                 }
 
-                // Armazena dados na TempData para a tela de sucesso
                 TempData["PedidoId"] = pedido.Id;
                 TempData["PontosGanhos"] = pontosGanhos;
                 TempData["Sucesso"] = $"Pedido #{pedido.Id} realizado com sucesso! Você ganhou {pontosGanhos} pontos.";
@@ -210,7 +242,6 @@ namespace GaleraOutfit.Controllers
         [HttpGet]
         public IActionResult Sucesso()
         {
-            // Verifica se veio da finalização
             if (TempData["PedidoId"] == null)
             {
                 return RedirectToAction("Index", "Home");

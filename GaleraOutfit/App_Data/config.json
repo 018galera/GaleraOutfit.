@@ -1,0 +1,10 @@
+{
+  "ValorFrete": 15.90,
+  "FreteGratisMinimo": 150.00,
+  "PontosPorReal": 1,
+  "PontosLoginDiario": 10,
+  "EmailNotificacao": null,
+  "NotificarNovosPedidos": true,
+  "ModoManutencao": false,
+  "MensagemManutencao": null
+}

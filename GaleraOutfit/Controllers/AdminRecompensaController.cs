@@ -16,87 +16,115 @@ namespace GaleraOutfit.Controllers
             _context = context;
         }
 
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var lista = await _context.Recompensas.ToListAsync();
-            return View(lista);
+            var recompensas = await _context.Recompensas.OrderBy(r => r.PontosNecessarios).ToListAsync();
+            return View(recompensas);
         }
 
+        [HttpGet]
         public IActionResult Criar()
         {
-            return View();
+            return View(new Recompensa { Ativo = true });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Criar(Recompensa model, IFormFile imagem)
         {
-            if (!ModelState.IsValid)
-                return View(model);
-
-            if (imagem != null)
+            try
             {
-                var caminho = "/images/recompensas/" + imagem.FileName;
-                var path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot" + caminho);
+                if (!ModelState.IsValid)
+                    return View(model);
 
-                using (var stream = new FileStream(path, FileMode.Create))
+                if (imagem != null && imagem.Length > 0)
                 {
+                    var pasta = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "recompensas");
+                    if (!Directory.Exists(pasta)) Directory.CreateDirectory(pasta);
+                    var nome = $"{Guid.NewGuid()}{Path.GetExtension(imagem.FileName)}";
+                    var caminho = Path.Combine(pasta, nome);
+                    using var stream = new FileStream(caminho, FileMode.Create);
                     await imagem.CopyToAsync(stream);
+                    model.ImagemUrl = $"/images/recompensas/{nome}";
                 }
 
-                model.ImagemUrl = caminho;
+                _context.Recompensas.Add(model);
+                await _context.SaveChangesAsync();
+                TempData["Sucesso"] = "Recompensa criada com sucesso!";
+                return RedirectToAction(nameof(Index));
             }
-
-            _context.Recompensas.Add(model);
-            await _context.SaveChangesAsync();
-
-            return RedirectToAction(nameof(Index));
+            catch (Exception ex)
+            {
+                TempData["Erro"] = $"Erro ao criar: {ex.Message}";
+                return View(model);
+            }
         }
 
+        [HttpGet]
         public async Task<IActionResult> Editar(int id)
         {
-            var item = await _context.Recompensas.FindAsync(id);
-            return View(item);
+            var recompensa = await _context.Recompensas.FindAsync(id);
+            if (recompensa == null) return NotFound();
+            return View(recompensa);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Editar(Recompensa model, IFormFile imagem)
         {
-            if (!ModelState.IsValid)
-                return View(model);
-
-            if (imagem != null)
+            try
             {
-                var caminho = "/images/recompensas/" + imagem.FileName;
-                var path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot" + caminho);
+                var recompensa = await _context.Recompensas.FindAsync(model.Id);
+                if (recompensa == null) return NotFound();
 
-                using (var stream = new FileStream(path, FileMode.Create))
+                recompensa.Nome = model.Nome;
+                recompensa.Descricao = model.Descricao;
+                recompensa.PontosNecessarios = model.PontosNecessarios;
+                recompensa.Ativo = model.Ativo;
+
+                if (imagem != null && imagem.Length > 0)
                 {
+                    var pasta = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "recompensas");
+                    if (!Directory.Exists(pasta)) Directory.CreateDirectory(pasta);
+                    var nome = $"{Guid.NewGuid()}{Path.GetExtension(imagem.FileName)}";
+                    var caminho = Path.Combine(pasta, nome);
+                    using var stream = new FileStream(caminho, FileMode.Create);
                     await imagem.CopyToAsync(stream);
+                    recompensa.ImagemUrl = $"/images/recompensas/{nome}";
                 }
 
-                model.ImagemUrl = caminho;
+                await _context.SaveChangesAsync();
+                TempData["Sucesso"] = "Recompensa atualizada com sucesso!";
+                return RedirectToAction(nameof(Index));
             }
-
-            _context.Recompensas.Update(model);
-            await _context.SaveChangesAsync();
-
-            return RedirectToAction(nameof(Index));
+            catch (Exception ex)
+            {
+                TempData["Erro"] = $"Erro ao atualizar: {ex.Message}";
+                return View(model);
+            }
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Excluir(int id)
         {
-            var item = await _context.Recompensas.FindAsync(id);
-
-            if (item != null)
+            var recompensa = await _context.Recompensas.FindAsync(id);
+            if (recompensa != null)
             {
-                _context.Recompensas.Remove(item);
+                _context.Recompensas.Remove(recompensa);
                 await _context.SaveChangesAsync();
+                TempData["Sucesso"] = "Recompensa excluída com sucesso!";
             }
-
             return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> Stats()
+        {
+            var totalResgates = await _context.ResgatesRecompensas.CountAsync();
+            var pontosDistribuidos = await _context.ResgatesRecompensas.SumAsync(r => (int?)r.PontosUtilizados) ?? 0;
+            return Json(new { totalResgates, pontosDistribuidos });
         }
     }
 }

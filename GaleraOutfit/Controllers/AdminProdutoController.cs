@@ -18,6 +18,8 @@ namespace GaleraOutfit.Controllers
             _context = context;
         }
 
+        // ======================= LISTAR PRODUTOS =======================
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
             try
@@ -25,6 +27,7 @@ namespace GaleraOutfit.Controllers
                 var produtos = await _context.Produtos
                     .Include(p => p.Categoria)
                     .Include(p => p.Imagens)
+                    .Include(p => p.Variacoes)
                     .OrderByDescending(p => p.Id)
                     .ToListAsync();
 
@@ -37,6 +40,7 @@ namespace GaleraOutfit.Controllers
             }
         }
 
+        // ======================= CRIAR PRODUTO =======================
         [HttpGet]
         public async Task<IActionResult> Criar()
         {
@@ -50,8 +54,16 @@ namespace GaleraOutfit.Controllers
                 var model = new ProdutoViewModel
                 {
                     Categorias = categorias,
-                    Ativo = true
+                    Ativo = true,
+                    Variacoes = new List<ProdutoVariacaoViewModel>()
                 };
+
+                model.Variacoes.Add(new ProdutoVariacaoViewModel
+                {
+                    Cor = "",
+                    Tamanho = "",
+                    Estoque = 0
+                });
 
                 return View(model);
             }
@@ -66,20 +78,18 @@ namespace GaleraOutfit.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Criar(ProdutoViewModel model)
         {
-            var categorias = await _context.Categorias
-                .OrderBy(c => c.Nome)
-                .Select(c => new SelectListItem { Value = c.Id.ToString(), Text = c.Nome })
-                .ToListAsync();
-
-            model.Categorias = categorias;
-
-            if (!ModelState.IsValid)
-            {
-                return View(model);
-            }
-
             try
             {
+                model.Categorias = await _context.Categorias
+                    .OrderBy(c => c.Nome)
+                    .Select(c => new SelectListItem { Value = c.Id.ToString(), Text = c.Nome })
+                    .ToListAsync();
+
+                if (!ModelState.IsValid)
+                {
+                    return View(model);
+                }
+
                 var produto = new Produto
                 {
                     Nome = model.Nome,
@@ -96,6 +106,26 @@ namespace GaleraOutfit.Controllers
 
                 _context.Produtos.Add(produto);
                 await _context.SaveChangesAsync();
+
+                if (model.Variacoes != null && model.Variacoes.Any())
+                {
+                    foreach (var variacaoVM in model.Variacoes)
+                    {
+                        if (!string.IsNullOrWhiteSpace(variacaoVM.Cor) && !string.IsNullOrWhiteSpace(variacaoVM.Tamanho))
+                        {
+                            var variacao = new ProdutoVariacao
+                            {
+                                ProdutoId = produto.Id,
+                                Cor = variacaoVM.Cor,
+                                Tamanho = variacaoVM.Tamanho,
+                                Estoque = variacaoVM.Estoque,
+                                SKU = variacaoVM.SKU
+                            };
+                            _context.ProdutoVariacoes.Add(variacao);
+                        }
+                    }
+                    await _context.SaveChangesAsync();
+                }
 
                 if (model.ImagemArquivo != null && model.ImagemArquivo.Length > 0)
                 {
@@ -131,6 +161,7 @@ namespace GaleraOutfit.Controllers
             }
         }
 
+        // ======================= EDITAR PRODUTO =======================
         [HttpGet]
         public async Task<IActionResult> Editar(int id)
         {
@@ -138,6 +169,7 @@ namespace GaleraOutfit.Controllers
             {
                 var produto = await _context.Produtos
                     .Include(p => p.Imagens)
+                    .Include(p => p.Variacoes)
                     .FirstOrDefaultAsync(p => p.Id == id);
 
                 if (produto == null)
@@ -162,8 +194,21 @@ namespace GaleraOutfit.Controllers
                     Genero = produto.Genero,
                     CategoriaId = produto.CategoriaId,
                     Categorias = categorias,
-                    ImagemAtualUrl = produto.Imagens.FirstOrDefault()?.Url
+                    ImagemAtualUrl = produto.Imagens.FirstOrDefault()?.Url,
+                    Variacoes = produto.Variacoes.Select(v => new ProdutoVariacaoViewModel
+                    {
+                        Id = v.Id,
+                        Cor = v.Cor,
+                        Tamanho = v.Tamanho,
+                        Estoque = v.Estoque,
+                        SKU = v.SKU
+                    }).ToList()
                 };
+
+                if (!model.Variacoes.Any())
+                {
+                    model.Variacoes.Add(new ProdutoVariacaoViewModel { Cor = "", Tamanho = "", Estoque = 0 });
+                }
 
                 return View(model);
             }
@@ -178,27 +223,27 @@ namespace GaleraOutfit.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Editar(ProdutoViewModel model)
         {
-            var categorias = await _context.Categorias
-                .OrderBy(c => c.Nome)
-                .Select(c => new SelectListItem { Value = c.Id.ToString(), Text = c.Nome })
-                .ToListAsync();
-
-            model.Categorias = categorias;
-
-            if (!ModelState.IsValid)
-            {
-                return View(model);
-            }
-
             try
             {
+                model.Categorias = await _context.Categorias
+                    .OrderBy(c => c.Nome)
+                    .Select(c => new SelectListItem { Value = c.Id.ToString(), Text = c.Nome })
+                    .ToListAsync();
+
+                if (!ModelState.IsValid)
+                {
+                    return View(model);
+                }
+
                 var produto = await _context.Produtos
                     .Include(p => p.Imagens)
+                    .Include(p => p.Variacoes)
                     .FirstOrDefaultAsync(p => p.Id == model.Id);
 
                 if (produto == null)
                     return NotFound();
 
+                // Atualizar dados básicos
                 produto.Nome = model.Nome;
                 produto.DescricaoCurta = model.DescricaoCurta;
                 produto.DescricaoCompleta = model.DescricaoCompleta;
@@ -210,6 +255,54 @@ namespace GaleraOutfit.Controllers
                 produto.Genero = model.Genero;
                 produto.CategoriaId = model.CategoriaId;
 
+                // Atualizar variações
+                if (model.Variacoes != null && model.Variacoes.Any())
+                {
+                    var variacoesAtuaisIds = produto.Variacoes.Select(v => v.Id).ToList();
+                    var variacoesManterIds = model.Variacoes.Where(v => v.Id > 0).Select(v => v.Id).ToList();
+                    var variacoesRemoverIds = variacoesAtuaisIds.Except(variacoesManterIds).ToList();
+
+                    foreach (var idRemover in variacoesRemoverIds)
+                    {
+                        var variacaoRemover = produto.Variacoes.FirstOrDefault(v => v.Id == idRemover);
+                        if (variacaoRemover != null)
+                        {
+                            _context.ProdutoVariacoes.Remove(variacaoRemover);
+                        }
+                    }
+
+                    foreach (var variacaoVM in model.Variacoes)
+                    {
+                        if (!string.IsNullOrWhiteSpace(variacaoVM.Cor) && !string.IsNullOrWhiteSpace(variacaoVM.Tamanho))
+                        {
+                            if (variacaoVM.Id > 0)
+                            {
+                                var variacao = produto.Variacoes.FirstOrDefault(v => v.Id == variacaoVM.Id);
+                                if (variacao != null)
+                                {
+                                    variacao.Cor = variacaoVM.Cor;
+                                    variacao.Tamanho = variacaoVM.Tamanho;
+                                    variacao.Estoque = variacaoVM.Estoque;
+                                    variacao.SKU = variacaoVM.SKU;
+                                }
+                            }
+                            else
+                            {
+                                var novaVariacao = new ProdutoVariacao
+                                {
+                                    ProdutoId = produto.Id,
+                                    Cor = variacaoVM.Cor,
+                                    Tamanho = variacaoVM.Tamanho,
+                                    Estoque = variacaoVM.Estoque,
+                                    SKU = variacaoVM.SKU
+                                };
+                                _context.ProdutoVariacoes.Add(novaVariacao);
+                            }
+                        }
+                    }
+                }
+
+                // Atualizar imagem
                 if (model.ImagemArquivo != null && model.ImagemArquivo.Length > 0)
                 {
                     var pastaUpload = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "produtos");
@@ -243,6 +336,11 @@ namespace GaleraOutfit.Controllers
                 TempData["Sucesso"] = "Produto atualizado com sucesso!";
                 return RedirectToAction(nameof(Index));
             }
+            catch (DbUpdateException dbEx)
+            {
+                TempData["Erro"] = $"Erro ao atualizar produto (banco): {dbEx.InnerException?.Message ?? dbEx.Message}";
+                return View(model);
+            }
             catch (Exception ex)
             {
                 TempData["Erro"] = $"Erro ao atualizar produto: {ex.Message}";
@@ -250,6 +348,7 @@ namespace GaleraOutfit.Controllers
             }
         }
 
+        // ======================= REMOVER PRODUTO (GET - Tela de confirmação) =======================
         [HttpGet]
         public async Task<IActionResult> Remover(int id)
         {
@@ -272,9 +371,10 @@ namespace GaleraOutfit.Controllers
             }
         }
 
+        // ======================= EXCLUIR PRODUTO (POST - Confirmar exclusão) =======================
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> RemoverConfirmado(int id)
+        public async Task<IActionResult> Excluir(int id)
         {
             try
             {
@@ -286,23 +386,33 @@ namespace GaleraOutfit.Controllers
                 if (produto == null)
                     return NotFound();
 
-                // Remover imagens
-                foreach (var imagem in produto.Imagens)
+                // Verificar se o produto possui itens em pedidos (via PedidoItens)
+                var possuiItensPedido = await _context.PedidoItens.AnyAsync(pi => pi.ProdutoId == id);
+                if (possuiItensPedido)
                 {
-                    _context.ProdutoImagens.Remove(imagem);
+                    TempData["Erro"] = "Não é possível excluir este produto pois ele possui itens em pedidos. Desative o produto em vez de excluí-lo.";
+                    return RedirectToAction(nameof(Index));
                 }
 
-                // Remover variações
-                foreach (var variacao in produto.Variacoes)
+                if (produto.Imagens != null && produto.Imagens.Any())
                 {
-                    _context.ProdutoVariacoes.Remove(variacao);
+                    _context.ProdutoImagens.RemoveRange(produto.Imagens);
                 }
 
-                // Remover produto
+                if (produto.Variacoes != null && produto.Variacoes.Any())
+                {
+                    _context.ProdutoVariacoes.RemoveRange(produto.Variacoes);
+                }
+
                 _context.Produtos.Remove(produto);
                 await _context.SaveChangesAsync();
 
                 TempData["Sucesso"] = "Produto excluído com sucesso!";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateException dbEx)
+            {
+                TempData["Erro"] = $"Erro ao excluir produto: {dbEx.InnerException?.Message ?? dbEx.Message}. Se o produto possui pedidos, desative-o em vez de excluir.";
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)
@@ -312,6 +422,7 @@ namespace GaleraOutfit.Controllers
             }
         }
 
+        // ======================= VARIAÇÕES =======================
         [HttpGet]
         public async Task<IActionResult> Variacoes(int id)
         {

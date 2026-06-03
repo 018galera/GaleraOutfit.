@@ -53,7 +53,7 @@ namespace GaleraOutfit.Controllers
                 }
 
                 TempData["Sucesso"] = "Login de cliente realizado com sucesso.";
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Catalogo", "Produto");
             }
             catch (Exception ex)
             {
@@ -91,8 +91,6 @@ namespace GaleraOutfit.Controllers
                 }
 
                 TempData["Sucesso"] = "Login de funcionário realizado com sucesso!";
-
-                // CORREÇÃO: Redireciona para o Dashboard do Funcionário
                 return RedirectToAction("Dashboard", "Funcionario");
             }
             catch (Exception ex)
@@ -188,7 +186,9 @@ namespace GaleraOutfit.Controllers
                 await _signInManager.SignInAsync(user, false);
 
                 TempData["Sucesso"] = "Conta criada com sucesso!";
-                return RedirectToAction("Index", "Home");
+
+                // CORREÇÃO: Redireciona para o Catálogo (não Produto/Catalogo)
+                return RedirectToAction("Catalogo", "Produto");
             }
             catch (Exception ex)
             {
@@ -239,6 +239,14 @@ namespace GaleraOutfit.Controllers
             try
             {
                 await _signInManager.SignOutAsync();
+
+                foreach (var cookie in Request.Cookies.Keys)
+                {
+                    Response.Cookies.Delete(cookie);
+                }
+
+                HttpContext.Session.Clear();
+
                 TempData["Sucesso"] = "Logout realizado com sucesso!";
                 return RedirectToAction("Index", "Home");
             }
@@ -247,6 +255,21 @@ namespace GaleraOutfit.Controllers
                 TempData["Erro"] = $"Erro ao fazer logout: {ex.Message}";
                 return RedirectToAction("Index", "Home");
             }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Sair()
+        {
+            await _signInManager.SignOutAsync();
+            HttpContext.Session.Clear();
+
+            foreach (var cookie in Request.Cookies.Keys)
+            {
+                Response.Cookies.Delete(cookie);
+            }
+
+            TempData["Sucesso"] = "Logout realizado com sucesso!";
+            return RedirectToAction("Index", "Home");
         }
     }
 }

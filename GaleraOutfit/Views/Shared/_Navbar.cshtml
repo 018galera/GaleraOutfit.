@@ -36,6 +36,10 @@
                 {
                     <a href="/Admin/Dashboard">Dashboard</a>
                 }
+                @if (User.IsInRole("Funcionario"))
+                {
+                    <a href="/Funcionario/Dashboard">Dashboard</a>
+                }
 
                 <span class="user-pill">
                     <i class="fas fa-user"></i> @usuario?.NomeCompleto
@@ -45,13 +49,10 @@
                     <i class="fas fa-star"></i> @usuario?.Pontos pts
                 </span>
 
-                <!-- Formulário de Logout -->
-                <form asp-controller="Auth" asp-action="Logout" method="post" class="logout-form">
-                    @Html.AntiForgeryToken()
-                    <button type="submit" class="logout-btn">
-                        <i class="fas fa-sign-out-alt"></i> Sair
-                    </button>
-                </form>
+                <!-- BOTÃO SAIR - MÉTODO GET (MAIS CONFIÁVEL) -->
+                <a href="/Auth/Sair" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Sair
+                </a>
             }
             else
             {
@@ -153,28 +154,25 @@
         gap: 8px;
     }
 
-    .logout-form {
-        display: inline-block;
-        margin: 0;
-    }
-
     .logout-btn {
         background: linear-gradient(90deg, #ff4d67, #ff7777);
-        border: none;
         padding: 8px 20px;
         border-radius: 30px;
-        color: white;
+        color: white !important;
         font-weight: 600;
         cursor: pointer;
         transition: 0.3s;
         display: inline-flex;
         align-items: center;
         gap: 8px;
+        text-decoration: none;
+        border: none;
     }
 
         .logout-btn:hover {
             transform: translateY(-2px);
             box-shadow: 0 5px 15px rgba(255, 77, 103, 0.4);
+            color: white !important;
         }
 
     .menu-toggle {
@@ -208,13 +206,9 @@
                 display: flex;
             }
 
-        .user-pill, .points-pill, .logout-form {
+        .user-pill, .points-pill, .logout-btn {
             width: 100%;
             text-align: center;
-        }
-
-        .logout-btn {
-            width: 100%;
             justify-content: center;
         }
     }

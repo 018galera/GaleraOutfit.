@@ -24,15 +24,17 @@ namespace GaleraOutfit.Data
         public DbSet<ResgateRecompensa> ResgatesRecompensas { get; set; } = null!;
         public DbSet<IdeiaUsuario> IdeiasUsuarios { get; set; } = null!;
         public DbSet<ChatMensagem> ChatMensagens { get; set; } = null!;
-
-        // ⬇️⬇️⬇️ ADICIONADO PARA O BLACKJACK ⬇️⬇️⬇️
         public DbSet<JogadaBlackjack> JogadasBlackjack { get; set; } = null!;
+
+        // ======================= CUPONS =======================
+        public DbSet<CupomDesconto> CuponsDesconto { get; set; } = null!;
+        public DbSet<CupomUso> CuponsUso { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
 
-            // Configurações do Chat
+            // Chat
             builder.Entity<ChatMensagem>()
                 .HasOne(c => c.Remetente)
                 .WithMany()
@@ -45,7 +47,7 @@ namespace GaleraOutfit.Data
                 .HasForeignKey(c => c.DestinatarioId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Configurações do Carrinho
+            // Carrinho
             builder.Entity<CarrinhoItem>()
                 .HasOne(c => c.Produto)
                 .WithMany()
@@ -58,7 +60,7 @@ namespace GaleraOutfit.Data
                 .HasForeignKey(c => c.ProdutoVariacaoId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Configurações do PedidoItem
+            // PedidoItem
             builder.Entity<PedidoItem>()
                 .HasOne(p => p.Produto)
                 .WithMany()
@@ -71,29 +73,55 @@ namespace GaleraOutfit.Data
                 .HasForeignKey(p => p.ProdutoVariacaoId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // ⬇️⬇️⬇️ CONFIGURAÇÕES DO BLACKJACK ⬇️⬇️⬇️
+            // Blackjack
             builder.Entity<JogadaBlackjack>(entity =>
             {
                 entity.ToTable("JogadasBlackjack");
                 entity.HasKey(e => e.Id);
-
-                entity.Property(e => e.Aposta)
-                    .IsRequired();
-
-                entity.Property(e => e.PontosGanhos)
-                    .IsRequired();
-
-                entity.Property(e => e.Ganhou)
-                    .IsRequired();
-
-                entity.Property(e => e.DataJogada)
-                    .IsRequired()
-                    .HasDefaultValueSql("GETDATE()");
-
-                // Relacionamento com o usuário
+                entity.Property(e => e.Aposta).IsRequired();
+                entity.Property(e => e.PontosGanhos).IsRequired();
+                entity.Property(e => e.Ganhou).IsRequired();
+                entity.Property(e => e.DataJogada).HasDefaultValueSql("GETDATE()");
                 entity.HasOne(e => e.Usuario)
                     .WithMany()
                     .HasForeignKey(e => e.UsuarioId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // CupomDesconto
+            builder.Entity<CupomDesconto>(entity =>
+            {
+                entity.ToTable("CuponsDesconto");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.Codigo).IsUnique();
+                entity.Property(e => e.Codigo).IsRequired().HasMaxLength(50);
+                entity.Property(e => e.TipoDesconto).IsRequired().HasMaxLength(20);
+                entity.Property(e => e.ValorDesconto).HasPrecision(18, 2);
+                entity.Property(e => e.ValorMinimo).HasPrecision(18, 2);
+                entity.Property(e => e.DataCriacao).HasDefaultValueSql("GETDATE()");
+            });
+
+            // CupomUso
+            builder.Entity<CupomUso>(entity =>
+            {
+                entity.ToTable("CuponsUso");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.ValorDescontoAplicado).HasPrecision(18, 2);
+                entity.Property(e => e.DataUso).HasDefaultValueSql("GETDATE()");
+
+                entity.HasOne(e => e.Cupom)
+                    .WithMany(e => e.Usos)
+                    .HasForeignKey(e => e.CupomId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Usuario)
+                    .WithMany()
+                    .HasForeignKey(e => e.UsuarioId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Pedido)
+                    .WithMany()
+                    .HasForeignKey(e => e.PedidoId)
                     .OnDelete(DeleteBehavior.Restrict);
             });
         }

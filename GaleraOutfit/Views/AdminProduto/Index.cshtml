@@ -1,127 +1,224 @@
 ﻿@model List<GaleraOutfit.Models.Produto>
-
 @{
-    ViewData["Title"] = "Produtos";
+    ViewData["Title"] = "Gerenciar Produtos";
+    Layout = null;
 }
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>@ViewData["Title"] - GaleraOutfit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 100%); min-height: 100vh; }
 
-<div class="admin-page-header">
-    <div class="admin-page-title">
-        <h1>Produtos</h1>
-        <p>Gerencie todos os produtos da loja.</p>
-    </div>
+        .navbar { background: rgba(10,10,18,0.95); backdrop-filter: blur(20px); padding: 12px 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .logo { font-size: 1.3rem; font-weight: 800; text-decoration: none; }
+        .logo-main { color: white; }
+        .logo-accent { background: linear-gradient(90deg, #7b2ff7, #00c6ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .nav-links { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+        .nav-links a { color: #b0b5c8; text-decoration: none; font-size: 0.9rem; transition: 0.3s; }
+        .nav-links a:hover { color: #00c6ff; }
+        .logout-btn { background: linear-gradient(90deg, #ff4d67, #ff7777); border: none; padding: 6px 18px; border-radius: 30px; color: white; cursor: pointer; }
 
-    <a asp-action="Criar" class="btn btn-primary">
-        + Novo Produto
-    </a>
-</div>
+        .main-container { max-width: 1400px; margin: 0 auto; padding: 25px; }
 
-@if (TempData["Sucesso"] != null)
-{
-    <div class="alert alert-success">@TempData["Sucesso"]</div>
-}
+        /* Header */
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px; }
+        .page-header h1 { color: white; font-size: 1.6rem; display: flex; align-items: center; gap: 10px; }
+        .btn-primary { background: linear-gradient(90deg, #7b2ff7, #00c6ff); padding: 10px 20px; border-radius: 30px; color: white; text-decoration: none; font-weight: 600; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(123,47,247,0.4); }
 
-@if (TempData["Erro"] != null)
-{
-    <div class="alert alert-danger">@TempData["Erro"]</div>
-}
+        /* Search Bar */
+        .search-bar { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 50px; padding: 8px 20px; display: flex; align-items: center; gap: 15px; margin-bottom: 25px; flex-wrap: wrap; }
+        .search-bar input { flex: 1; background: transparent; border: none; color: white; padding: 10px; font-size: 0.9rem; }
+        .search-bar input:focus { outline: none; }
+        .search-bar select { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 30px; padding: 8px 15px; color: white; }
+        .search-bar button { background: linear-gradient(90deg, #7b2ff7, #00c6ff); border: none; padding: 8px 20px; border-radius: 30px; color: white; cursor: pointer; }
 
-<div class="admin-panel">
-    <div class="admin-panel-body">
-        <div class="table-responsive">
-            <table class="admin-table">
+        /* Table */
+        .table-container { background: rgba(255,255,255,0.03); border-radius: 24px; border: 1px solid rgba(255,255,255,0.08); overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 15px; color: #b0b5c8; border-bottom: 1px solid rgba(255,255,255,0.08); font-weight: 600; }
+        td { padding: 15px; color: white; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: middle; }
+        tr:hover { background: rgba(255,255,255,0.02); }
+
+        .product-img { width: 50px; height: 50px; object-fit: cover; border-radius: 12px; }
+
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; display: inline-block; }
+        .badge-active { background: #2ecc71; }
+        .badge-inactive { background: #ff4d67; }
+        .badge-destaque { background: #ffb547; color: #1a1a2e; }
+        .badge-oferta { background: #ff4d67; }
+
+        .btn-edit { background: #ffb547; border: none; padding: 6px 12px; border-radius: 20px; color: #1a1a2e; text-decoration: none; font-weight: 600; font-size: 0.75rem; display: inline-block; margin-right: 5px; transition: 0.3s; }
+        .btn-edit:hover { transform: scale(1.02); }
+        .btn-delete { background: #ff4d67; border: none; padding: 6px 12px; border-radius: 20px; color: white; cursor: pointer; font-weight: 600; font-size: 0.75rem; transition: 0.3s; }
+        .btn-delete:hover { transform: scale(1.02); }
+        .btn-variation { background: #3498db; border: none; padding: 6px 12px; border-radius: 20px; color: white; text-decoration: none; font-weight: 600; font-size: 0.75rem; display: inline-block; margin-right: 5px; }
+
+        .price { color: #00c6ff; font-weight: 700; }
+        .old-price { text-decoration: line-through; color: #8f95aa; font-size: 0.8rem; margin-right: 5px; }
+
+        .alert { padding: 12px; border-radius: 12px; margin-bottom: 20px; }
+        .alert-success { background: rgba(25,211,126,0.15); color: #7df0b9; border: 1px solid rgba(25,211,126,0.3); }
+        .alert-danger { background: rgba(255,77,103,0.15); color: #ff9aac; border: 1px solid rgba(255,77,103,0.3); }
+
+        .empty-state { text-align: center; padding: 60px; color: #8f95aa; }
+
+        @@media (max-width: 768px) { .navbar { flex-direction: column; } .search-bar { flex-direction: column; } .search-bar button { width: 100%; } .table-container { overflow-x: auto; } table { min-width: 800px; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/Home" class="logo"><span class="logo-main">GALERA</span><span class="logo-accent">OUTFIT</span></a>
+        <div class="nav-links">
+            <a href="/Admin/Dashboard"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="/AdminProduto/Index"><i class="fas fa-tshirt"></i> Produtos</a>
+            <a href="/AdminPedido/Index"><i class="fas fa-shopping-cart"></i> Pedidos</a>
+            <a href="/AdminRecompensa/Index"><i class="fas fa-gift"></i> Recompensas</a>
+            <a href="/AdminUsuario/Index"><i class="fas fa-users"></i> Usuários</a>
+            <a href="/AdminCategoria/Index"><i class="fas fa-tags"></i> Categorias</a>
+            <a href="/AdminCupom/Index"><i class="fas fa-ticket-alt"></i> Cupons</a>
+            <a href="/AdminRelatorio/Index"><i class="fas fa-chart-bar"></i> Relatórios</a>
+            <a href="/AdminConfig/Index"><i class="fas fa-cog"></i> Configurações</a>
+            <a href="/Chat/Index"><i class="fas fa-comments"></i> Chat</a>
+            <form asp-controller="Auth" asp-action="Logout" method="post" style="display:inline;">@Html.AntiForgeryToken()<button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Sair</button></form>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="page-header">
+            <h1><i class="fas fa-tshirt" style="color:#00c6ff;"></i> Gerenciar Produtos</h1>
+            <a href="/AdminProduto/Criar" class="btn-primary"><i class="fas fa-plus"></i> Novo Produto</a>
+        </div>
+
+        @if (TempData["Sucesso"] != null)
+        {
+            <div class="alert alert-success">@TempData["Sucesso"]</div>
+        }
+        @if (TempData["Erro"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Erro"]</div>
+        }
+
+        <!-- Barra de Busca -->
+        <div class="search-bar">
+            <i class="fas fa-search" style="color:#8f95aa;"></i>
+            <input type="text" id="searchInput" placeholder="Buscar por nome do produto..." />
+            <select id="statusFilter">
+                <option value="">Todos os status</option>
+                <option value="Ativo">Ativos</option>
+                <option value="Inativo">Inativos</option>
+            </select>
+            <button onclick="filtrarProdutos()"><i class="fas fa-filter"></i> Filtrar</button>
+        </div>
+
+        <div class="table-container">
+            <table id="produtosTable">
                 <thead>
                     <tr>
                         <th>Imagem</th>
                         <th>Nome</th>
                         <th>Categoria</th>
                         <th>Preço</th>
+                        <th>Estoque</th>
                         <th>Status</th>
+                        <th>Destaque</th>
+                        <th>Oferta</th>
                         <th>Ações</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @if (Model != null && Model.Any())
+                    @foreach (var p in Model)
                     {
-                        foreach (var item in Model)
-                        {
-                            var imagem = item.Imagens?.FirstOrDefault();
-                            <tr>
-                                <td>
-                                    @if (imagem != null)
-                                    {
-                                        <img src="@imagem.Url" alt="@item.Nome" class="admin-thumb" />
-                                    }
-                                    else
-                                    {
-                                        <div class="admin-thumb-placeholder">Sem imagem</div>
-                                    }
-                                </td>
-                                <td>
-                                    <strong class="text-white">@item.Nome</strong>
-                                    <br />
-                                    <small class="text-secondary">@item.DescricaoCurta</small>
-                                </td>
-                                <td>@item.Categoria?.Nome</td>
-                                <td>
-                                    @if (item.PrecoPromocional.HasValue)
-                                    {
-                                        <span class="admin-price-old">R$ @item.Preco.ToString("N2")</span>
-                                        <br />
-                                        <span class="admin-price-promo">R$ @item.PrecoPromocional.Value.ToString("N2")</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="admin-price-main">R$ @item.Preco.ToString("N2")</span>
-                                    }
-                                </td>
-                                <td>
-                                    @if (item.Ativo)
-                                    {
-                                        <span class="badge bg-success rounded-pill px-3">Ativo</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-secondary rounded-pill px-3">Inativo</span>
-                                    }
-                                </td>
-                                <td>
-                                    <div class="d-flex gap-2 flex-wrap">
-                                        <!-- CORREÇÃO: Edit → Editar -->
-                                        <a asp-action="Editar"
-                                           asp-route-id="@item.Id"
-                                           class="btn btn-sm btn-outline-info rounded-pill px-3">
-                                            Editar
-                                        </a>
+                        var img = p.Imagens?.FirstOrDefault();
+                        var estoque = p.Variacoes?.Sum(v => v.Estoque) ?? 0;
+                        var statusClass = p.Ativo ? "badge-active" : "badge-inactive";
+                        var statusText = p.Ativo ? "Ativo" : "Inativo";
 
-                                        <!-- CORREÇÃO: Delete → Remover (GET) -->
-                                        <a asp-action="Remover"
-                                           asp-route-id="@item.Id"
-                                           class="btn btn-sm btn-outline-danger rounded-pill px-3"
-                                           onclick="return confirm('Deseja excluir este produto?');">
-                                            Excluir
-                                        </a>
-
-                                        <!-- Link para variações -->
-                                        <a asp-action="Variacoes"
-                                           asp-route-id="@item.Id"
-                                           class="btn btn-sm btn-outline-light rounded-pill px-3">
-                                            Variações
-                                        </a>
-                                    </div>
-                                </td>
-                            </tr>
-                        }
-                    }
-                    else
-                    {
                         <tr>
-                            <td colspan="6" class="text-center text-secondary">
-                                Nenhum produto cadastrado.
+                            <td>
+                                @if (img != null)
+                                {
+                                    <img src="@img.Url" class="product-img" alt="@p.Nome" />
+                                }
+                                else
+                                {
+                                    <div style="width:50px; height:50px; background:rgba(255,255,255,0.05); border-radius:12px; display:flex; align-items:center; justify-content:center;">
+                                        <i class="fas fa-tshirt" style="color:#8f95aa;"></i>
+                                    </div>
+                                }
                             </td>
-                        </tr>
-                    }
+                            <td><strong>@p.Nome</strong><br /><small class="text-secondary">@p.DescricaoCurta</small></td>
+                            <td>@p.Categoria?.Nome</td>
+                            <td class="price">
+                                @if (p.PrecoPromocional.HasValue)
+                                {
+                                    <span class="old-price">R$ @p.Preco.ToString("N2")</span>
+                            
+                                    <br />
+                                    <span>R$ @p.PrecoPromocional.Value.ToString("N2")</span>
+                                }
+                                else
+                                {
+                                    <span>R$ @p.Preco.ToString("N2")</span>
+                                }
+                            </td>
+                            <td>@estoque</td>
+                            <td><span class="badge @statusClass">@statusText</span></td>
+                            <td>@if(p.Destaque){
+                            <span class="badge badge-destaque">Destaque</span>
+                        }else
+                        {
+
+                            <span>—</span>
+                        }
+</td>
+                        <td>@if(p.Oferta){
+                        <span class="badge badge-oferta">Oferta</span>
+                                                }else
+                        {
+
+                            <span>—</span>
+                        }
+</td>
+                        <td>
+                            <a href="/AdminProduto/Editar/@p.Id" class="btn-edit"><i class="fas fa-edit"></i> Editar</a>
+                            <a href="/AdminProduto/Variacoes/@p.Id" class="btn-variation"><i class="fas fa-palette"></i> Variações</a>
+                            <form method="post" action="/AdminProduto/Excluir" style="display:inline;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@p.Id" />
+                                <button type="submit" class="btn-delete" onclick="return confirm('Deseja excluir este produto?')"><i class="fas fa-trash"></i> Excluir</button>
+                            </form>
+                        </td>
+                    </tr>
+                                        }
                 </tbody>
             </table>
         </div>
     </div>
-</div>
+
+    <script>
+        function filtrarProdutos() {
+            var searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            var statusFilter = document.getElementById('statusFilter').value;
+            var rows = document.querySelectorAll('#produtosTable tbody tr');
+
+            rows.forEach(row => {
+                var nome = row.cells[1].innerText.toLowerCase();
+                var status = row.cells[5].innerText.trim();
+                var show = true;
+
+                if (searchTerm && !nome.includes(searchTerm)) show = false;
+                if (statusFilter && statusFilter !== status && statusFilter !== "Todos") show = false;
+
+                row.style.display = show ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>

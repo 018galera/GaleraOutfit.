@@ -1,4 +1,5 @@
-﻿@model List<GaleraOutfit.Models.Produto>
+﻿@using GaleraOutfit.Models
+@model List<GaleraOutfit.Models.Produto>
 @{
     ViewData["Title"] = "Catálogo";
     Layout = null;
@@ -11,7 +12,7 @@
 <html lang="pt-br">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, height=device-height, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
     <title>@ViewData["Title"] - GaleraOutfit</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -39,17 +40,17 @@
         .navbar {
             background: rgba(10,10,18,0.95);
             backdrop-filter: blur(20px);
-            padding: 15px 30px;
-            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 12px 30px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
         }
 
         .logo {
-            font-size: 1.5rem;
+            font-size: 1.3rem;
             font-weight: 800;
             text-decoration: none;
         }
@@ -67,7 +68,7 @@
 
         .nav-links {
             display: flex;
-            gap: 25px;
+            gap: 20px;
             align-items: center;
             flex-wrap: wrap;
         }
@@ -75,6 +76,7 @@
             .nav-links a {
                 color: #b0b5c8;
                 text-decoration: none;
+                font-size: 0.9rem;
                 transition: 0.3s;
             }
 
@@ -82,11 +84,13 @@
                     color: #00c6ff;
                 }
 
-        .nav-btn {
-            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
-            padding: 8px 20px;
+        .logout-btn {
+            background: linear-gradient(90deg, #ff4d67, #ff7777);
+            border: none;
+            padding: 6px 18px;
             border-radius: 30px;
-            color: white !important;
+            color: white;
+            cursor: pointer;
         }
 
         .main-container {
@@ -100,27 +104,42 @@
         .filter-bar {
             background: rgba(255,255,255,0.03);
             border-radius: 60px;
-            padding: 8px 20px;
+            padding: 10px 20px;
             margin-bottom: 20px;
             display: flex;
             gap: 15px;
             flex-wrap: wrap;
             align-items: center;
             backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.08);
         }
 
-            .filter-bar input, .filter-bar select {
+            .filter-bar input {
                 background: rgba(255,255,255,0.1);
                 border: none;
-                padding: 12px 20px;
+                padding: 10px 20px;
                 border-radius: 40px;
                 color: white;
             }
 
+            .filter-bar select {
+                background: #1a1a2e;
+                border: 1px solid #00c6ff;
+                padding: 10px 20px;
+                border-radius: 40px;
+                color: white;
+                cursor: pointer;
+            }
+
+                .filter-bar select option {
+                    background: #1a1a2e;
+                    color: white;
+                }
+
             .filter-bar button {
                 background: linear-gradient(90deg, #7b2ff7, #00c6ff);
                 border: none;
-                padding: 12px 28px;
+                padding: 10px 25px;
                 border-radius: 40px;
                 color: white;
                 font-weight: 600;
@@ -130,16 +149,15 @@
 
                 .filter-bar button:hover {
                     transform: scale(1.02);
-                    box-shadow: 0 5px 20px rgba(123,47,247,0.4);
                 }
 
         .products-grid {
             flex: 1;
             overflow-y: auto;
-            padding-right: 10px;
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
             gap: 25px;
+            padding-right: 10px;
         }
 
             .products-grid::-webkit-scrollbar {
@@ -157,8 +175,8 @@
             border-radius: 28px;
             overflow: hidden;
             transition: 0.4s cubic-bezier(0.2,0.9,0.4,1.1);
-            animation: fadeInUp 0.5s ease-out backwards;
             cursor: pointer;
+            position: relative;
         }
 
             .product-card:hover {
@@ -172,6 +190,7 @@
             height: 260px;
             object-fit: cover;
             transition: 0.5s;
+            background: linear-gradient(135deg, #1a1a2e, #0a0a0f);
         }
 
         .product-card:hover .product-img {
@@ -187,6 +206,16 @@
             font-size: 1.2rem;
             font-weight: 700;
             margin-bottom: 8px;
+        }
+
+        .product-desc {
+            color: #8f95aa;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
 
         .product-price {
@@ -211,6 +240,7 @@
             border-radius: 20px;
             font-size: 0.7rem;
             font-weight: 700;
+            z-index: 2;
         }
 
         .badge-offer {
@@ -223,40 +253,31 @@
             color: #1a1a2e;
         }
 
-        .btn-add {
-            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
-            border: none;
+        .btn-detail {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
             padding: 10px;
             border-radius: 40px;
             color: white;
-            font-weight: 700;
-            cursor: pointer;
+            font-weight: 600;
             width: 100%;
+            cursor: pointer;
             transition: 0.3s;
             margin-top: 10px;
+            text-align: center;
+            display: block;
+            text-decoration: none;
         }
 
-            .btn-add:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 5px 15px rgba(123,47,247,0.4);
+            .btn-detail:hover {
+                background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+                border-color: transparent;
             }
 
         .empty-state {
             text-align: center;
             padding: 60px;
             color: #8f95aa;
-        }
-
-        @@keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
         }
 
         @@media (max-width: 768px) {
@@ -280,51 +301,105 @@
     <nav class="navbar">
         <a href="/Home" class="logo"><span class="logo-main">GALERA</span><span class="logo-accent">OUTFIT</span></a>
         <div class="nav-links">
+            <a href="/Home">Home</a>
+            <a href="/Produto/Catalogo">Catálogo</a>
             <a href="/Carrinho/Index">Carrinho</a>
             <a href="/Pedido/MeusPedidos">Pedidos</a>
             <a href="/Pontos/Index">Pontos</a>
             <a href="/Roleta/Index">Vault Spin</a>
-            <a href="/Auth/Logout" class="nav-btn">Sair</a>
+            <form asp-controller="Auth" asp-action="Logout" method="post" style="display:inline;">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Sair</button>
+            </form>
         </div>
     </nav>
+
     <div class="main-container">
         <div class="filter-bar">
             <form method="get" action="/Produto/Catalogo" style="display: flex; gap: 12px; flex-wrap: wrap; width: 100%;">
                 <input type="text" name="busca" value="@buscaAtual" placeholder="Buscar produto..." style="flex:2;" />
-                <select name="categoria" style="flex:1;">
-                    <option value="">Todas categorias</option>
+
+                <select name="categoria" style="flex:1; background: #1a1a2e; color: white; border: 1px solid #00c6ff; border-radius: 40px; padding: 10px 20px; cursor: pointer;">
+                    <option value="" style="background: #1a1a2e; color: white;">Todas categorias</option>
                     @foreach (var cat in categorias)
                     {
-                        <option value="@cat" selected="@(cat == categoriaAtual)">@cat</option>
+                        <option value="@cat" selected="@(cat == categoriaAtual)" style="background: #1a1a2e; color: white;">@cat</option>
                     }
                 </select>
-                <label style="display:flex; align-items:center; gap:8px; color:white;"><input type="checkbox" name="somenteOfertas" value="true" @(somenteOfertas ? "checked" : "") /> Apenas ofertas</label>
+
+                <label style="display:flex; align-items:center; gap:8px; color:white;">
+                    <input type="checkbox" name="somenteOfertas" value="true" @(somenteOfertas ? "checked" : "") /> Apenas ofertas
+                </label>
                 <button type="submit"><i class="fas fa-search"></i> Filtrar</button>
-                <a href="/Produto/Catalogo" style="background:rgba(255,255,255,0.1); padding:12px 20px; border-radius:40px; color:white; text-decoration:none;">Limpar</a>
+                <a href="/Produto/Catalogo" style="background:rgba(255,255,255,0.1); padding:10px 20px; border-radius:40px; color:white; text-decoration:none;">Limpar</a>
             </form>
         </div>
+
         <div class="products-grid">
-            @if (Model != null && Model.Any())
+            @if (Model != null && Model.Count > 0)
             {
-                int delay = 0;
                 foreach (var p in Model)
                 {
-                    var img = p.Imagens?.FirstOrDefault();
+                    // SOLUÇÃO SIMPLES: Usar uma lista de imagens fixas para teste
+                    // Depois que funcionar, você ajusta para pegar do banco
+
+                    // Lista de imagens disponíveis (substitua pelos nomes reais das suas imagens)
+                    var listaImagens = new Dictionary<int, string>
+                        {
+                        { 1, "Camisa-TEE-LOVE.jpg" },
+                        { 2, "Moletom THE NORT FACE.jpg" },
+                        { 3, "Tenis-Fluente-GTX-Preto.jpg" },
+                        { 4, "calca jogador cinza.jpg" },
+                        { 5, "Oculos e sol OAKLEY.jpg" },
+                        { 6, "Brinco masculino.jpg" }
+                        };
+
+                    // Tenta pegar a imagem do banco primeiro, se não tiver usa uma padrão
+                    string nomeImagem = "default.jpg";
+
+                    if (p.Imagens != null && p.Imagens.Any() && !string.IsNullOrEmpty(p.Imagens.First().Url))
+                    {
+                        // Pega o nome do arquivo da URL
+                        string urlCompleta = p.Imagens.First().Url;
+                        nomeImagem = System.IO.Path.GetFileName(urlCompleta);
+
+                        // Se o nome da imagem estiver vazio ou for inválido, usa da lista fixa
+                        if (string.IsNullOrEmpty(nomeImagem) || nomeImagem == "/" || nomeImagem == "\\")
+                        {
+                            nomeImagem = listaImagens.ContainsKey(p.Id) ? listaImagens[p.Id] : "default.jpg";
+                        }
+                    }
+                    else
+                    {
+                        // Usa a lista fixa baseada no ID do produto
+                        nomeImagem = listaImagens.ContainsKey(p.Id) ? listaImagens[p.Id] : "default.jpg";
+                    }
+
+                    string imgUrl = "/images/produtos/" + nomeImagem;
                     var preco = p.PrecoPromocional ?? p.Preco;
-                    <div class="product-card" style="animation-delay: @(delay * 0.05)s; position:relative;">
+                    var urlDetalhe = "/Produto/Detalhe/" + p.Id;
+
+                    <div class="product-card">
                         @if (p.Oferta || p.PrecoPromocional.HasValue)
                         {
                             <span class="badge badge-offer">OFERTA</span>
                         }
                         else if (p.Destaque)
                         {
-
                             <span class="badge badge-destaque">DESTAQUE</span>
                         }
-                        <img src="@(img?.Url ?? "/images/produtos/default.jpg")" class="product-img" />
+
+                        <a href="@urlDetalhe" style="text-decoration: none; display: block;">
+                            <img src="@imgUrl" class="product-img" alt="@p.Nome"
+                                 onerror="this.onerror=null; this.src='/images/produtos/default.jpg';" />
+                        </a>
+
                         <div class="product-info">
-                            <div class="product-title">@p.Nome</div>
-                            <p style="color:#8f95aa; font-size:0.8rem; margin:5px 0;">@p.DescricaoCurta</p>
+                            <a href="@urlDetalhe" style="text-decoration: none; color: inherit;">
+                                <h3 class="product-title">@p.Nome</h3>
+                                <p class="product-desc">@p.DescricaoCurta</p>
+                            </a>
+
                             <div class="product-price">
                                 @if (p.PrecoPromocional.HasValue)
                                 {
@@ -332,42 +407,41 @@
                                 }
                                 R$ @preco.ToString("N2")
                             </div>
-                            <form method="post" action="/Carrinho/Adicionar">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="produtoId" value="@p.Id" />
-                                <input type="hidden" name="produtoVariacaoId" value="@(p.Variacoes?.FirstOrDefault()?.Id ?? 0)" />
-                                <input type="hidden" name="quantidade" value="1" />
-                                <button type="submit" class="btn-add"><i class="fas fa-cart-plus"></i> Adicionar ao carrinho</button>
-                            </form>
+
+                            <a href="@urlDetalhe" class="btn-detail">
+                                <i class="fas fa-eye"></i> Ver detalhes
+                            </a>
                         </div>
                     </div>
-                    delay++;
                 }
             }
             else
             {
-                <div class="empty-state"><i class="fas fa-box-open" style="font-size:3rem; margin-bottom:15px;"></i><p>Nenhum produto encontrado</p></div>
+                <div class="empty-state">
+                    <i class="fas fa-box-open" style="font-size:3rem; margin-bottom:15px;"></i>
+                    <p>Nenhum produto encontrado</p>
+                </div>
             }
         </div>
     </div>
+
     <script>
-        (function() {
-            var style = document.createElement('style');
-            style.textContent = "@@keyframes floatParticle{0%{transform:translateY(100vh);opacity:0;}10%{opacity:0.5;}90%{opacity:0.5;}100%{transform:translateY(-100vh);opacity:0;}}";
-            document.head.appendChild(style);
-            for (var i = 0; i < 40; i++) {
-                var p = document.createElement('div');
-                p.style.position = 'fixed';
-                p.style.width = '2px';
-                p.style.height = '2px';
-                p.style.background = 'rgba(123,47,247,0.4)';
-                p.style.borderRadius = '50%';
-                p.style.pointerEvents = 'none';
-                p.style.left = Math.random() * 100 + '%';
-                p.style.animation = 'floatParticle ' + (8 + Math.random() * 12) + 's linear infinite';
-                document.body.appendChild(p);
-            }
-        })();
+        for (var i = 0; i < 30; i++) {
+            var p = document.createElement('div');
+            p.style.position = 'fixed';
+            p.style.width = '2px';
+            p.style.height = '2px';
+            p.style.background = 'rgba(123,47,247,0.4)';
+            p.style.borderRadius = '50%';
+            p.style.pointerEvents = 'none';
+            p.style.left = Math.random() * 100 + '%';
+            p.style.animation = 'floatParticle ' + (8 + Math.random() * 10) + 's linear infinite';
+            document.body.appendChild(p);
+        }
+
+        var style = document.createElement('style');
+        style.textContent = '@@keyframes floatParticle { 0% { transform: translateY(100vh); opacity: 0; } 10% { opacity: 0.5; } 90% { opacity: 0.5; } 100% { transform: translateY(-100vh); opacity: 0; } }';
+        document.head.appendChild(style);
     </script>
 </body>
 </html>
