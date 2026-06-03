@@ -1,0 +1,412 @@
+﻿@{
+    ViewData["Title"] = "Configurações do Sistema";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>@ViewData["Title"] - GaleraOutfit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(10,10,18,0.95);
+            backdrop-filter: blur(20px);
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .logo-main {
+            color: white;
+        }
+
+        .logo-accent {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+            .nav-links a {
+                color: #b0b5c8;
+                text-decoration: none;
+                font-size: 0.85rem;
+                transition: 0.3s;
+                padding: 8px 12px;
+                border-radius: 30px;
+            }
+
+                .nav-links a:hover {
+                    color: #00c6ff;
+                    background: rgba(0,198,255,0.1);
+                }
+
+        .logout-btn {
+            background: linear-gradient(90deg, #ff4d67, #ff7777);
+            border: none;
+            padding: 6px 18px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 25px;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+            .page-header h1 {
+                color: white;
+                font-size: 1.6rem;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .settings-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+
+            .settings-card:hover {
+                transform: translateY(-5px);
+                border-color: rgba(123,47,247,0.4);
+            }
+
+        .card-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+            .card-header i {
+                font-size: 1.8rem;
+                color: #00c6ff;
+            }
+
+            .card-header h3 {
+                color: white;
+                font-size: 1.1rem;
+            }
+
+        .card-body {
+            padding: 20px;
+        }
+
+            .card-body p {
+                color: #8f95aa;
+                margin-bottom: 15px;
+                line-height: 1.5;
+            }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+            .form-group label {
+                display: block;
+                color: #b0b5c8;
+                margin-bottom: 8px;
+                font-weight: 500;
+                font-size: 0.85rem;
+            }
+
+                .form-group label i {
+                    margin-right: 6px;
+                    color: #00c6ff;
+                }
+
+            .form-group input, .form-group select, .form-group textarea {
+                width: 100%;
+                padding: 10px 14px;
+                background: rgba(255,255,255,0.05);
+                border: 1px solid rgba(255,255,255,0.1);
+                border-radius: 28px;
+                color: white;
+                font-size: 0.9rem;
+                transition: 0.3s;
+            }
+
+                .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+                    outline: none;
+                    border-color: #7b2ff7;
+                }
+
+            .form-group textarea {
+                resize: vertical;
+                min-height: 80px;
+            }
+
+        .btn-save {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+            .btn-save:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(123,47,247,0.4);
+            }
+
+        .info-text {
+            font-size: 0.7rem;
+            color: #6e748a;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: rgba(25,211,126,0.15);
+            color: #7df0b9;
+            border: 1px solid rgba(25,211,126,0.3);
+        }
+
+        .alert-danger {
+            background: rgba(255,77,103,0.15);
+            color: #ff9aac;
+            border: 1px solid rgba(255,77,103,0.3);
+        }
+
+        @@media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+            }
+
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/Home" class="logo"><span class="logo-main">GALERA</span><span class="logo-accent">OUTFIT</span></a>
+        <div class="nav-links">
+            <a href="/Admin/Dashboard">Dashboard</a>
+            <a href="/AdminProduto/Index">Produtos</a>
+            <a href="/AdminPedido/Index">Pedidos</a>
+            <a href="/AdminUsuario/Index">Usuários</a>
+            <a href="/AdminConfig/Index">Configurações</a>
+            <form asp-controller="Auth" asp-action="Logout" method="post" style="display:inline;">@Html.AntiForgeryToken()<button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Sair</button></form>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="page-header">
+            <h1><i class="fas fa-cog" style="color:#00c6ff;"></i> Configurações do Sistema</h1>
+        </div>
+
+        @if (TempData["Sucesso"] != null)
+        {
+            <div class="alert alert-success">@TempData["Sucesso"]</div>
+        }
+        @if (TempData["Erro"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Erro"]</div>
+        }
+
+        <div class="settings-grid">
+            <!-- Configuração de Frete -->
+            <div class="settings-card">
+                <div class="card-header">
+                    <i class="fas fa-truck"></i>
+                    <h3>Configuração de Frete</h3>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="/AdminConfig/SalvarFrete">
+                        @Html.AntiForgeryToken()
+                        <div class="form-group">
+                            <label><i class="fas fa-dollar-sign"></i> Valor do Frete (R$)</label>
+                            <input type="number" name="valorFrete" id="valorFrete" step="0.01" value="15.90" />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-gift"></i> Frete Grátis a partir de (R$)</label>
+                            <input type="number" name="freteGratisMinimo" id="freteGratisMinimo" step="0.01" value="150.00" />
+                            <small class="info-text">Compras acima deste valor terão frete grátis</small>
+                        </div>
+                        <button type="submit" class="btn-save"><i class="fas fa-save"></i> Salvar</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Configuração de Pontos -->
+            <div class="settings-card">
+                <div class="card-header">
+                    <i class="fas fa-star"></i>
+                    <h3>Sistema de Pontos</h3>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="/AdminConfig/SalvarPontos">
+                        @Html.AntiForgeryToken()
+                        <div class="form-group">
+                            <label><i class="fas fa-coins"></i> Pontos por Real (R$)</label>
+                            <input type="number" name="pontosPorReal" id="pontosPorReal" step="0.1" value="0.1" />
+                            <small class="info-text">Ex: R$10,00 = @(10 * 0.1) ponto(s)</small>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-calendar-day"></i> Pontos de Login Diário</label>
+                            <input type="number" name="pontosLoginDiario" id="pontosLoginDiario" value="10" />
+                        </div>
+                        <button type="submit" class="btn-save"><i class="fas fa-save"></i> Salvar</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Configuração de E-mail -->
+            <div class="settings-card">
+                <div class="card-header">
+                    <i class="fas fa-envelope"></i>
+                    <h3>Notificações por E-mail</h3>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="/AdminConfig/SalvarEmail">
+                        @Html.AntiForgeryToken()
+                        <div class="form-group">
+                            <label><i class="fas fa-at"></i> E-mail para Notificações</label>
+                            <input type="email" name="emailNotificacao" id="emailNotificacao" placeholder="admin@galera.com" />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-bell"></i> Notificar novos pedidos</label>
+                            <select name="notificarNovosPedidos" id="notificarNovosPedidos">
+                                <option value="true">Sim</option>
+                                <option value="false">Não</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-save"><i class="fas fa-save"></i> Salvar</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Configuração de Manutenção -->
+            <div class="settings-card">
+                <div class="card-header">
+                    <i class="fas fa-wrench"></i>
+                    <h3>Modo de Manutenção</h3>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="/AdminConfig/SalvarManutencao">
+                        @Html.AntiForgeryToken()
+                        <div class="form-group">
+                            <label><i class="fas fa-power-off"></i> Modo Manutenção</label>
+                            <select name="modoManutencao" id="modoManutencao">
+                                <option value="false">Desativado</option>
+                                <option value="true">Ativado</option>
+                            </select>
+                            <small class="info-text">Quando ativado, apenas administradores podem acessar o site</small>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-comment"></i> Mensagem para Usuários</label>
+                            <textarea name="mensagemManutencao" rows="3" placeholder="Estamos em manutenção. Voltamos em breve!"></textarea>
+                        </div>
+                        <button type="submit" class="btn-save"><i class="fas fa-save"></i> Salvar</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Backup -->
+            <div class="settings-card">
+                <div class="card-header">
+                    <i class="fas fa-database"></i>
+                    <h3>Backup</h3>
+                </div>
+                <div class="card-body">
+                    <p>Exporte todos os dados do sistema para um arquivo JSON.</p>
+                    <button class="btn-save" onclick="exportarDados()" style="margin-top:15px;"><i class="fas fa-download"></i> Exportar Backup</button>
+                </div>
+            </div>
+
+            <!-- Limpar Cache -->
+            <div class="settings-card">
+                <div class="card-header">
+                    <i class="fas fa-broom"></i>
+                    <h3>Limpar Cache</h3>
+                </div>
+                <div class="card-body">
+                    <p>Limpe o cache do sistema para aplicar novas configurações.</p>
+                    <button class="btn-save" onclick="limparCache()" style="margin-top:15px;"><i class="fas fa-trash-alt"></i> Limpar Cache</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function exportarDados() {
+            if(confirm('Deseja exportar todos os dados do sistema?')) {
+                window.location.href = '/AdminConfig/ExportarBackup';
+            }
+        }
+
+        function limparCache() {
+            if(confirm('Deseja limpar o cache do sistema?')) {
+                fetch('/AdminConfig/LimparCache', { method: 'POST' })
+                    .then(response => response.json())
+                    .then(data => {
+                        alert(data.mensagem);
+                        location.reload();
+                    })
+                    .catch(error => alert('Erro ao limpar cache: ' + error));
+            }
+        }
+    </script>
+</body>
+</html>

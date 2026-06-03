@@ -1,6 +1,6 @@
 ﻿@using GaleraOutfit.Models
 @{
-    ViewData["Title"] = "Checkout";
+    ViewData["Title"] = "Checkout - Finalizar Compra";
     Layout = null;
     var itens = ViewBag.Itens as List<CarrinhoItem> ?? new List<CarrinhoItem>();
     decimal total = ViewBag.Total ?? 0;
@@ -34,20 +34,21 @@
             overflow: hidden;
         }
 
+        /* ========== NAVBAR ========== */
         .navbar {
             background: rgba(10,10,18,0.95);
             backdrop-filter: blur(20px);
-            padding: 15px 30px;
-            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 12px 30px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
         }
 
         .logo {
-            font-size: 1.5rem;
+            font-size: 1.3rem;
             font-weight: 800;
             text-decoration: none;
         }
@@ -65,7 +66,7 @@
 
         .nav-links {
             display: flex;
-            gap: 25px;
+            gap: 20px;
             align-items: center;
             flex-wrap: wrap;
         }
@@ -73,6 +74,7 @@
             .nav-links a {
                 color: #b0b5c8;
                 text-decoration: none;
+                font-size: 0.9rem;
                 transition: 0.3s;
             }
 
@@ -80,13 +82,22 @@
                     color: #00c6ff;
                 }
 
-        .nav-btn {
-            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
-            padding: 8px 20px;
+        .logout-btn {
+            background: linear-gradient(90deg, #ff4d67, #ff7777);
+            border: none;
+            padding: 6px 18px;
             border-radius: 30px;
-            color: white !important;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
         }
 
+            .logout-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(255,77,103,0.4);
+            }
+
+        /* ========== MAIN CONTAINER ========== */
         .main-container {
             flex: 1;
             display: flex;
@@ -109,6 +120,7 @@
             gap: 30px;
         }
 
+        /* ========== CARDS ========== */
         .form-card, .summary-card {
             background: rgba(255,255,255,0.03);
             border: 1px solid rgba(255,255,255,0.08);
@@ -117,6 +129,11 @@
             backdrop-filter: blur(20px);
             transition: 0.3s;
         }
+
+            .form-card:hover, .summary-card:hover {
+                border-color: rgba(123,47,247,0.3);
+                box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            }
 
         .section-title {
             color: white;
@@ -131,19 +148,20 @@
                 color: #00c6ff;
             }
 
+        /* ========== FORMULÁRIO ========== */
         .input-group {
             margin-bottom: 20px;
         }
 
             .input-group label {
                 display: block;
-                color: #8f95aa;
+                color: #b0b5c8;
                 margin-bottom: 8px;
                 font-size: 0.85rem;
                 font-weight: 500;
             }
 
-            .input-group input, .input-group select {
+            .input-group input {
                 width: 100%;
                 padding: 14px 18px;
                 background: rgba(255,255,255,0.05);
@@ -154,11 +172,55 @@
                 transition: 0.3s;
             }
 
-                .input-group input:focus, .input-group select:focus {
+                .input-group input:focus {
+                    outline: none;
+                    border-color: #7b2ff7;
+                    box-shadow: 0 0 15px rgba(123,47,247,0.3);
+                    background: rgba(255,255,255,0.08);
+                }
+
+            /* ========== SELECT CORRIGIDO - ESTILO ESCURO ========== */
+            .input-group select {
+                width: 100%;
+                padding: 14px 18px;
+                background: #1a1a2e !important;
+                border: 1px solid #3a3a5e !important;
+                border-radius: 28px;
+                color: #ffffff !important;
+                font-size: 0.95rem;
+                transition: 0.3s;
+                cursor: pointer;
+            }
+
+                .input-group select:focus {
                     outline: none;
                     border-color: #7b2ff7;
                     box-shadow: 0 0 15px rgba(123,47,247,0.3);
                 }
+
+                /* COR DAS OPÇÕES DO SELECT */
+                .input-group select option {
+                    background: #1a1a2e !important;
+                    color: #ffffff !important;
+                    padding: 12px;
+                }
+
+                    .input-group select option:hover {
+                        background: #7b2ff7 !important;
+                        color: white;
+                    }
+
+        /* Estilo específico para o select de pagamento */
+        select[name="metodoPagamento"] {
+            background: #1a1a2e !important;
+            color: #ffffff !important;
+            border: 1px solid #00c6ff !important;
+        }
+
+            select[name="metodoPagamento"] option {
+                background: #1a1a2e !important;
+                color: #ffffff !important;
+            }
 
         .double-input {
             display: grid;
@@ -166,6 +228,26 @@
             gap: 15px;
         }
 
+        /* Status do CEP */
+        .cep-status {
+            font-size: 0.7rem;
+            margin-top: 5px;
+            min-height: 20px;
+        }
+
+        .cep-status-success {
+            color: #19d37e;
+        }
+
+        .cep-status-error {
+            color: #ff4d67;
+        }
+
+        .cep-status-loading {
+            color: #00c6ff;
+        }
+
+        /* ========== RESUMO ========== */
         .summary-item {
             display: flex;
             justify-content: space-between;
@@ -194,6 +276,7 @@
                 color: #00c6ff;
             }
 
+        /* ========== BOTÕES ========== */
         .btn-finalizar {
             background: linear-gradient(90deg, #7b2ff7, #00c6ff);
             border: none;
@@ -217,6 +300,7 @@
                 box-shadow: 0 10px 25px rgba(123,47,247,0.4);
             }
 
+        /* ========== ALERTAS ========== */
         .alert {
             padding: 12px 20px;
             border-radius: 28px;
@@ -227,10 +311,17 @@
 
         .alert-danger {
             background: rgba(255,77,103,0.15);
-            border: 1px solid rgba(255,77,103,0.3);
             color: #ff9aac;
+            border: 1px solid rgba(255,77,103,0.3);
         }
 
+        .alert-success {
+            background: rgba(25,211,126,0.15);
+            color: #7df0b9;
+            border: 1px solid rgba(25,211,126,0.3);
+        }
+
+        /* ========== ANIMAÇÕES ========== */
         @@keyframes fadeInUp {
             from {
                 opacity: 0;
@@ -255,9 +346,11 @@
             }
         }
 
+        /* ========== RESPONSIVIDADE ========== */
         @@media (max-width: 900px) {
             .checkout-grid {
                 grid-template-columns: 1fr;
+                gap: 20px;
             }
         }
 
@@ -265,10 +358,44 @@
             .navbar {
                 flex-direction: column;
                 text-align: center;
+                padding: 12px 20px;
             }
 
             .double-input {
                 grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .main-container {
+                padding: 15px;
+            }
+
+            .form-card, .summary-card {
+                padding: 20px;
+            }
+
+            .section-title {
+                font-size: 1.1rem;
+            }
+
+            .total .value {
+                font-size: 1.4rem;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .form-card, .summary-card {
+                padding: 15px;
+            }
+
+            .input-group input, .input-group select {
+                padding: 10px 14px;
+                font-size: 0.85rem;
+            }
+
+            .btn-finalizar {
+                padding: 12px;
+                font-size: 0.9rem;
             }
         }
     </style>
@@ -277,10 +404,15 @@
     <nav class="navbar">
         <a href="/Home" class="logo"><span class="logo-main">GALERA</span><span class="logo-accent">OUTFIT</span></a>
         <div class="nav-links">
-            <a href="/Produto/Catalogo">Catálogo</a>
-            <a href="/Carrinho/Index">Carrinho</a>
-            <a href="/Pedido/MeusPedidos">Pedidos</a>
-            <a href="/Auth/Logout" class="nav-btn">Sair</a>
+            <a href="/Produto/Catalogo"><i class="fas fa-tshirt"></i> Catálogo</a>
+            <a href="/Carrinho/Index"><i class="fas fa-shopping-cart"></i> Carrinho</a>
+            <a href="/Pedido/MeusPedidos"><i class="fas fa-box"></i> Pedidos</a>
+            <a href="/Pontos/Index"><i class="fas fa-star"></i> Pontos</a>
+            <a href="/Roleta/Index"><i class="fas fa-dice"></i> Vault Spin</a>
+            <form asp-controller="Auth" asp-action="Logout" method="post" style="display:inline;">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Sair</button>
+            </form>
         </div>
     </nav>
 
@@ -288,54 +420,64 @@
         <div class="checkout-wrapper">
             @if (TempData["Erro"] != null)
             {
-                <div class="alert alert-danger">@TempData["Erro"]</div>
+                <div class="alert alert-danger">⚠️ @TempData["Erro"]</div>
+            }
+            @if (TempData["Sucesso"] != null)
+            {
+                <div class="alert alert-success">✅ @TempData["Sucesso"]</div>
             }
 
             @if (itens != null && itens.Any())
             {
                 <div class="checkout-grid">
-                    <!-- Formulário de dados -->
+                    <!-- FORMULÁRIO DE DADOS -->
                     <div class="form-card">
                         <h2 class="section-title"><i class="fas fa-user-edit"></i> Dados para entrega</h2>
                         <form method="post" action="/Checkout/Finalizar" id="checkoutForm">
                             @Html.AntiForgeryToken()
                             <div class="input-group">
                                 <label><i class="fas fa-user"></i> Nome completo</label>
-                                <input type="text" name="nome" placeholder="Digite seu nome completo" required />
+                                <input type="text" id="nome" name="nome" placeholder="Digite seu nome completo" required />
                             </div>
                             <div class="input-group">
                                 <label><i class="fas fa-map-marker-alt"></i> Endereço</label>
-                                <input type="text" name="endereco" placeholder="Rua, número, complemento" required />
+                                <input type="text" id="endereco" name="endereco" placeholder="Rua, número, complemento" required />
                             </div>
                             <div class="double-input">
                                 <div class="input-group">
                                     <label><i class="fas fa-city"></i> Cidade</label>
-                                    <input type="text" name="cidade" placeholder="Cidade" required />
+                                    <input type="text" id="cidade" name="cidade" placeholder="Cidade" required />
                                 </div>
                                 <div class="input-group">
                                     <label><i class="fas fa-map"></i> Estado</label>
-                                    <input type="text" name="estado" placeholder="UF" maxlength="2" required />
+                                    <input type="text" id="estado" name="estado" placeholder="UF" maxlength="2" required />
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label><i class="fas fa-mail-bulk"></i> CEP</label>
-                                <input type="text" name="cep" placeholder="00000-000" required />
+                                <input type="text" id="cep" name="cep" placeholder="00000-000" required />
+                                <div id="cepStatus" class="cep-status"></div>
                             </div>
+
+                            <!-- SELECT CORRIGIDO - COM ESTILO ESCURO -->
                             <div class="input-group">
                                 <label><i class="fas fa-credit-card"></i> Forma de pagamento</label>
-                                <select name="metodoPagamento" required>
-                                    <option value="">Selecione</option>
-                                    <option value="PIX">PIX (10% de desconto)</option>
-                                    <option value="Cartão Crédito">Cartão de Crédito</option>
-                                    <option value="Cartão Débito">Cartão de Débito</option>
-                                    <option value="Boleto">Boleto (5% de desconto)</option>
+                                <select name="metodoPagamento" id="metodoPagamento" required>
+                                    <option value="" disabled selected style="background: #1a1a2e; color: #ffffff;">Selecione uma opção</option>
+                                    <option value="PIX" style="background: #1a1a2e; color: #ffffff;">💰 PIX (10% de desconto)</option>
+                                    <option value="Cartão Crédito" style="background: #1a1a2e; color: #ffffff;">💳 Cartão de Crédito</option>
+                                    <option value="Cartão Débito" style="background: #1a1a2e; color: #ffffff;">💳 Cartão de Débito</option>
+                                    <option value="Boleto" style="background: #1a1a2e; color: #ffffff;">📄 Boleto (5% de desconto)</option>
                                 </select>
                             </div>
-                            <button type="submit" class="btn-finalizar"><i class="fas fa-check-circle"></i> Finalizar pedido</button>
+
+                            <button type="submit" class="btn-finalizar">
+                                <i class="fas fa-check-circle"></i> Finalizar pedido
+                            </button>
                         </form>
                     </div>
 
-                    <!-- Resumo do pedido -->
+                    <!-- RESUMO DO PEDIDO -->
                     <div class="summary-card">
                         <h2 class="section-title"><i class="fas fa-shopping-bag"></i> Resumo do pedido</h2>
                         @foreach (var item in itens)
@@ -345,18 +487,20 @@
                             <div class="summary-item">
                                 <div>
                                     <strong>@item.Produto?.Nome</strong>
-                                    <div style="font-size:0.75rem; color:#8f95aa;">@item.ProdutoVariacao?.Cor - @item.ProdutoVariacao?.Tamanho</div>
-                                    <div style="font-size:0.75rem; color:#8f95aa;">Qtd: @item.Quantidade</div>
+                                    <div style="font-size:0.75rem; color:#8f95aa;">📦 @item.ProdutoVariacao?.Cor - @item.ProdutoVariacao?.Tamanho</div>
+                                    <div style="font-size:0.75rem; color:#8f95aa;">🔢 Qtd: @item.Quantidade</div>
                                 </div>
-                                <span style="color:#00c6ff;">R$ @subtotal.ToString("N2")</span>
+                                <span style="color:#00c6ff; font-weight:700;">R$ @subtotal.ToString("N2")</span>
                             </div>
                         }
                         <div class="summary-item total">
                             <div class="label">Total do pedido</div>
                             <div class="value">R$ @total.ToString("N2")</div>
                         </div>
-                        <div style="margin-top: 20px;">
-                            <a href="/Carrinho/Index" style="color:#7b2ff7; text-decoration:none;"><i class="fas fa-arrow-left"></i> Voltar ao carrinho</a>
+                        <div style="margin-top: 20px; text-align: center;">
+                            <a href="/Carrinho/Index" style="color:#7b2ff7; text-decoration:none; transition:0.3s;">
+                                <i class="fas fa-arrow-left"></i> Voltar ao carrinho
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -365,16 +509,19 @@
             {
                 <div class="form-card">
                     <div style="text-align:center; padding:50px; color:#8f95aa;">
-                        <i class="fas fa-shopping-basket" style="font-size:3rem; margin-bottom:15px;"></i>
-                        <h3>Carrinho vazio</h3>
+                        <i class="fas fa-shopping-basket" style="font-size:3rem; margin-bottom:15px; opacity:0.5;"></i>
+                        <h3 style="color:white; margin-bottom:10px;">Seu carrinho está vazio</h3>
                         <p>Adicione produtos ao carrinho antes de finalizar a compra.</p>
-                        <a href="/Produto/Catalogo" style="color:#00c6ff; text-decoration:none;">Ir para o catálogo</a>
+                        <a href="/Produto/Catalogo" style="display:inline-block; margin-top:20px; background:linear-gradient(90deg, #7b2ff7, #00c6ff); padding:12px 28px; border-radius:40px; color:white; text-decoration:none; transition:0.3s;">
+                            <i class="fas fa-store"></i> Ir para o catálogo
+                        </a>
                     </div>
                 </div>
             }
         </div>
     </div>
 
+    <!-- Partículas flutuantes de fundo -->
     <script>
         (function() {
             for (var i = 0; i < 30; i++) {
@@ -389,10 +536,115 @@
                 p.style.animation = 'floatParticle ' + (8 + Math.random() * 10) + 's linear infinite';
                 document.body.appendChild(p);
             }
+
             var style = document.createElement('style');
-            style.textContent = "@@keyframes floatParticle{0%{transform:translateY(100vh);opacity:0;}10%{opacity:0.5;}90%{opacity:0.5;}100%{transform:translateY(-100vh);opacity:0;}}";
+            style.textContent = '@@keyframes floatParticle { 0% { transform: translateY(100vh); opacity: 0; } 10% { opacity: 0.5; } 90% { opacity: 0.5; } 100% { transform: translateY(-100vh); opacity: 0; } }';
             document.head.appendChild(style);
         })();
+    </script>
+
+    <!-- ========== SCRIPT PARA AUTO PREENCHIMENTO DE CEP ========== -->
+    <script>
+        // Função para buscar endereço por CEP
+        async function buscarEnderecoPorCep(cep) {
+            // Remove caracteres não numéricos
+            cep = cep.replace(/\D/g, '');
+
+            // Verifica se tem 8 dígitos
+            if (cep.length !== 8) {
+                var statusDiv = document.getElementById('cepStatus');
+                statusDiv.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Digite um CEP válido com 8 dígitos';
+                statusDiv.className = 'cep-status cep-status-error';
+                return;
+            }
+
+            const cepInput = document.getElementById('cep');
+            const statusDiv = document.getElementById('cepStatus');
+
+            // Mostra loading
+            statusDiv.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Buscando endereço...';
+            statusDiv.className = 'cep-status cep-status-loading';
+
+            try {
+                // Faz a requisição para o controller
+                const response = await fetch('/Checkout/BuscarEnderecoPorCep', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: 'cep=' + cep
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Preenche os campos automaticamente
+                    document.getElementById('endereco').value = data.logradouro || '';
+                    document.getElementById('cidade').value = data.cidade || '';
+                    document.getElementById('estado').value = data.estado || '';
+
+                    // Se tiver campo bairro (opcional - descomente se adicionar)
+                    // if (document.getElementById('bairro'))
+                    //     document.getElementById('bairro').value = data.bairro || '';
+
+                    // Feedback visual
+                    cepInput.style.borderColor = '#19d37e';
+                    statusDiv.innerHTML = '<i class="fas fa-check-circle"></i> Endereço encontrado!';
+                    statusDiv.className = 'cep-status cep-status-success';
+
+                    // Limpa o status após 3 segundos
+                    setTimeout(function() {
+                        if (statusDiv.innerHTML.includes('Endereço encontrado')) {
+                            statusDiv.innerHTML = '';
+                        }
+                    }, 3000);
+                } else {
+                    // Limpa os campos se CEP não for encontrado
+                    document.getElementById('endereco').value = '';
+                    document.getElementById('cidade').value = '';
+                    document.getElementById('estado').value = '';
+
+                    cepInput.style.borderColor = '#ff4d67';
+                    statusDiv.innerHTML = '<i class="fas fa-times-circle"></i> ' + (data.message || 'CEP não encontrado!');
+                    statusDiv.className = 'cep-status cep-status-error';
+                }
+            } catch (error) {
+                console.error('Erro ao buscar CEP:', error);
+                statusDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Erro ao buscar endereço. Tente novamente.';
+                statusDiv.className = 'cep-status cep-status-error';
+            }
+        }
+
+        // Adiciona os eventos quando a página carregar
+        document.addEventListener('DOMContentLoaded', function() {
+            const cepInput = document.getElementById('cep');
+
+            if (cepInput) {
+                // Evento ao sair do campo (blur)
+                cepInput.addEventListener('blur', function() {
+                    const cep = this.value.replace(/\D/g, '');
+                    if (cep.length === 8) {
+                        buscarEnderecoPorCep(cep);
+                    }
+                });
+
+                // Evento para formatar o CEP enquanto digita
+                cepInput.addEventListener('input', function() {
+                    let cep = this.value.replace(/\D/g, '');
+
+                    // Formata CEP (00000-000)
+                    if (cep.length > 5) {
+                        cep = cep.replace(/^(\d{5})(\d)/, '$1-$2');
+                        this.value = cep;
+                    }
+
+                    // Reseta a borda e status quando começar a digitar
+                    this.style.borderColor = '';
+                    document.getElementById('cepStatus').innerHTML = '';
+                    document.getElementById('cepStatus').className = 'cep-status';
+                });
+            }
+        });
     </script>
 </body>
 </html>

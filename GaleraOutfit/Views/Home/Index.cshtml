@@ -1,6 +1,6 @@
-﻿﻿@{
-ViewData["Title"] = "Home";
-Layout = null;
+﻿@{
+    ViewData["Title"] = "Home";
+    Layout = null;
 }
 
 <!DOCTYPE html>
@@ -404,6 +404,61 @@ Layout = null;
             line-height: 1.6;
         }
 
+        /* Produtos Destaque Section */
+        .produtos-destaque {
+            padding: 80px 40px;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .produtos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .produto-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+            .produto-card:hover {
+                transform: translateY(-8px);
+                border-color: rgba(123, 47, 247, 0.4);
+                box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            }
+
+        .produto-imagem {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .produto-card:hover .produto-imagem {
+            transform: scale(1.05);
+        }
+
+        .produto-info {
+            padding: 20px;
+        }
+
+        .produto-nome {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .produto-preco {
+            color: #00c6ff;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
         /* CTA Section */
         .cta-section {
             padding: 80px 40px;
@@ -492,7 +547,7 @@ Layout = null;
                 display: block;
             }
 
-            .hero-buttons {
+            .hero-buttons, .cta-buttons {
                 flex-direction: column;
                 align-items: center;
             }
@@ -503,11 +558,11 @@ Layout = null;
                 justify-content: center;
             }
 
-            .features, .cta-section {
+            .features, .produtos-destaque, .cta-section {
                 padding: 60px 20px;
             }
 
-            .features-grid {
+            .features-grid, .produtos-grid {
                 gap: 20px;
             }
 
@@ -521,7 +576,7 @@ Layout = null;
                 font-size: 1.8rem;
             }
 
-            .feature-card {
+            .feature-card, .produto-card {
                 padding: 25px 20px;
             }
 
@@ -533,6 +588,10 @@ Layout = null;
 
             .cta-content h2 {
                 font-size: 1.6rem;
+            }
+
+            .produto-imagem {
+                height: 220px;
             }
         }
     </style>
@@ -589,6 +648,68 @@ Layout = null;
                 <a asp-controller="Auth" asp-action="EscolherLogin" class="btn-outline">
                     <i class="fas fa-sign-in-alt"></i> Entrar no sistema
                 </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Produtos em Destaque Section -->
+    <section class="produtos-destaque">
+        <h2 class="section-title">Produtos em Destaque</h2>
+        <p class="section-subtitle">Os mais procurados da nossa coleção</p>
+
+        <div class="produtos-grid">
+            <!-- Camisa TEE LOVE -->
+            <div class="produto-card">
+                <img src="@Url.Content("~/images/produtos/Camisa-TEE-LOVE.jpg")" alt="Camisa TEE LOVE" class="produto-imagem" onerror="this.src='https://placehold.co/400x300/1a1a2e/7b2ff7?text=Camisa+TEE+LOVE'">
+                <div class="produto-info">
+                    <h3 class="produto-nome">Camisa TEE LOVE</h3>
+                    <p class="produto-preco">R$ 89,90</p>
+                </div>
+            </div>
+
+            <!-- Moletom THE NORTH FACE -->
+            <div class="produto-card">
+                <img src="@Url.Content("~/images/produtos/Moletom THE NORT FACE.jpg")" alt="Moletom THE NORTH FACE" class="produto-imagem" onerror="this.src='https://placehold.co/400x300/1a1a2e/7b2ff7?text=Moletom+THE+NORTH+FACE'">
+                <div class="produto-info">
+                    <h3 class="produto-nome">Moletom THE NORTH FACE</h3>
+                    <p class="produto-preco">R$ 249,90</p>
+                </div>
+            </div>
+
+            <!-- Tênis Fluente GTX Preto -->
+            <div class="produto-card">
+                <img src="@Url.Content("~/images/produtos/Tenis-Fluente-GTX-Preto.jpg")" alt="Tênis Fluente GTX Preto" class="produto-imagem" onerror="this.src='https://placehold.co/400x300/1a1a2e/7b2ff7?text=T%C3%AAnis+Fluente+GTX'">
+                <div class="produto-info">
+                    <h3 class="produto-nome">Tênis Fluente GTX Preto</h3>
+                    <p class="produto-preco">R$ 399,90</p>
+                </div>
+            </div>
+
+            <!-- Calça Jogador Cinza -->
+            <div class="produto-card">
+                <img src="@Url.Content("~/images/produtos/calca jogador cinza.jpg")" alt="Calça Jogador Cinza" class="produto-imagem" onerror="this.src='https://placehold.co/400x300/1a1a2e/7b2ff7?text=Cal%C3%A7a+Jogador+Cinza'">
+                <div class="produto-info">
+                    <h3 class="produto-nome">Calça Jogador Cinza</h3>
+                    <p class="produto-preco">R$ 159,90</p>
+                </div>
+            </div>
+
+            <!-- Óculos de Sol OAKLEY -->
+            <div class="produto-card">
+                <img src="@Url.Content("~/images/produtos/Oculos e sol OAKLEY.jpg")" alt="Óculos de Sol OAKLEY" class="produto-imagem" onerror="this.src='https://placehold.co/400x300/1a1a2e/7b2ff7?text=%C3%93culos+OAKLEY'">
+                <div class="produto-info">
+                    <h3 class="produto-nome">Óculos de Sol OAKLEY</h3>
+                    <p class="produto-preco">R$ 299,90</p>
+                </div>
+            </div>
+
+            <!-- Brinco Masculino -->
+            <div class="produto-card">
+                <img src="@Url.Content("~/images/produtos/Brinco masculino.jpg")" alt="Brinco Masculino" class="produto-imagem" onerror="this.src='https://placehold.co/400x300/1a1a2e/7b2ff7?text=Brinco+Masculino'">
+                <div class="produto-info">
+                    <h3 class="produto-nome">Brinco Masculino</h3>
+                    <p class="produto-preco">R$ 49,90</p>
+                </div>
             </div>
         </div>
     </section>

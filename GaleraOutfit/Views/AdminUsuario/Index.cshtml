@@ -1,0 +1,517 @@
+﻿@model List<GaleraOutfit.Models.ViewModels.UsuarioRoleViewModel>
+@{
+    ViewData["Title"] = "Gerenciar Usuários";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>@ViewData["Title"] - GaleraOutfit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(10,10,18,0.95);
+            backdrop-filter: blur(20px);
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .logo-main {
+            color: white;
+        }
+
+        .logo-accent {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+            .nav-links a {
+                color: #b0b5c8;
+                text-decoration: none;
+                font-size: 0.9rem;
+                transition: 0.3s;
+            }
+
+                .nav-links a:hover {
+                    color: #00c6ff;
+                }
+
+        .logout-btn {
+            background: linear-gradient(90deg, #ff4d67, #ff7777);
+            border: none;
+            padding: 6px 18px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 25px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+            .page-header h1 {
+                color: white;
+                font-size: 1.6rem;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            padding: 10px 20px;
+            border-radius: 30px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(123,47,247,0.4);
+            }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 20px;
+            transition: 0.3s;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-3px);
+                border-color: rgba(123,47,247,0.4);
+            }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: white;
+        }
+
+        .stat-label {
+            color: #8f95aa;
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+
+        .search-bar {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 50px;
+            padding: 8px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+            .search-bar input {
+                flex: 1;
+                background: transparent;
+                border: none;
+                color: white;
+                padding: 10px;
+            }
+
+                .search-bar input:focus {
+                    outline: none;
+                }
+
+            /* ========== SELECT CORRIGIDO ========== */
+            .search-bar select {
+                background: #1a1a2e;
+                border: 1px solid #00c6ff;
+                border-radius: 30px;
+                padding: 8px 15px;
+                color: white;
+                cursor: pointer;
+            }
+
+                .search-bar select option {
+                    background: #1a1a2e;
+                    color: white;
+                }
+
+            .search-bar button {
+                background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+                border: none;
+                padding: 8px 20px;
+                border-radius: 30px;
+                color: white;
+                cursor: pointer;
+            }
+
+        .table-container {
+            background: rgba(255,255,255,0.03);
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.08);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 15px;
+            color: #b0b5c8;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        td {
+            padding: 15px;
+            color: white;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            display: inline-block;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+
+        .badge-admin {
+            background: #7b2ff7;
+        }
+
+        .badge-funcionario {
+            background: #00c6ff;
+        }
+
+        .badge-cliente {
+            background: #19d37e;
+        }
+
+        .btn-edit {
+            background: #ffb547;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            color: #1a1a2e;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.75rem;
+            display: inline-block;
+            margin-right: 5px;
+            transition: 0.3s;
+        }
+
+            .btn-edit:hover {
+                transform: scale(1.02);
+            }
+
+        .btn-reset {
+            background: #3498db;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.75rem;
+            display: inline-block;
+            margin-right: 5px;
+            transition: 0.3s;
+        }
+
+            .btn-reset:hover {
+                transform: scale(1.02);
+            }
+
+        .btn-delete {
+            background: #ff4d67;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.75rem;
+            transition: 0.3s;
+        }
+
+            .btn-delete:hover {
+                transform: scale(1.02);
+            }
+
+        .alert-success {
+            background: rgba(25,211,126,0.15);
+            color: #7df0b9;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(25,211,126,0.3);
+        }
+
+        .alert-danger {
+            background: rgba(255,77,103,0.15);
+            color: #ff9aac;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,77,103,0.3);
+        }
+
+        @@media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .search-bar {
+                flex-direction: column;
+            }
+
+                .search-bar button {
+                    width: 100%;
+                }
+
+            .table-container {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 800px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/Home" class="logo"><span class="logo-main">GALERA</span><span class="logo-accent">OUTFIT</span></a>
+        <div class="nav-links">
+            <a href="/Admin/Dashboard">Dashboard</a>
+            <a href="/AdminProduto/Index">Produtos</a>
+            <a href="/AdminPedido/Index">Pedidos</a>
+            <a href="/AdminRecompensa/Index">Recompensas</a>
+            <a href="/AdminUsuario/Index">Usuários</a>
+            <a href="/AdminCategoria/Index">Categorias</a>
+            <a href="/AdminCupom/Index">Cupons</a>
+            <form asp-controller="Auth" asp-action="Logout" method="post" style="display:inline;">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Sair</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="page-header">
+            <h1><i class="fas fa-users" style="color:#00c6ff;"></i> Gerenciar Usuários</h1>
+            <a href="/AdminUsuario/CriarFuncionario" class="btn-primary"><i class="fas fa-user-plus"></i> Novo Funcionário</a>
+        </div>
+
+        @if (TempData["Sucesso"] != null)
+        {
+            <div class="alert-success">@TempData["Sucesso"]</div>
+        }
+        @if (TempData["Erro"] != null)
+        {
+            <div class="alert-danger">@TempData["Erro"]</div>
+        }
+
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-value" id="totalUsuarios">@Model.Count</div><div class="stat-label">Total Usuários</div></div>
+            <div class="stat-card"><div class="stat-value" id="totalAdmins">0</div><div class="stat-label">Administradores</div></div>
+            <div class="stat-card"><div class="stat-value" id="totalFuncionarios">0</div><div class="stat-label">Funcionários</div></div>
+            <div class="stat-card"><div class="stat-value" id="totalClientes">0</div><div class="stat-label">Clientes</div></div>
+        </div>
+
+        <div class="search-bar">
+            <i class="fas fa-search" style="color:#8f95aa;"></i>
+            <input type="text" id="searchInput" placeholder="Buscar por nome ou e-mail..." />
+            <select id="roleFilter">
+                <option value="">Todos os cargos</option>
+                <option value="Admin">Admin</option>
+                <option value="Funcionario">Funcionário</option>
+                <option value="Cliente">Cliente</option>
+            </select>
+            <button onclick="filtrarUsuarios()"><i class="fas fa-filter"></i> Filtrar</button>
+            <button onclick="limparFiltros()"><i class="fas fa-undo"></i> Limpar</button>
+        </div>
+
+        <div class="table-container">
+            <table id="usuariosTable">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>E-mail</th>
+                        <th>Pontos</th>
+                        <th>Meta Mensal</th>
+                        <th>Vendas Mês</th>
+                        <th>Cargos</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        <tr>
+                            <td><strong>@user.NomeCompleto</strong></td>
+                            <td>@user.Email</td>
+                            <td>@user.Pontos</td>
+                            <td>
+                                @if (user.MetaMensal > 0)
+                                {
+                                    <text>R$ @user.MetaMensal.ToString("N2")</text>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </td>
+                            <td>
+                                @if (user.VendasMes > 0)
+                                {
+                                    <text>R$ @user.VendasMes.ToString("N2")</text>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </td>
+                            <td>
+                                @foreach (var role in user.Roles)
+                                {
+                                    <span class="badge badge-@role.ToLower()">@role</span>
+                                }
+                                @if (!user.Roles.Any())
+                                {
+                                    <span>—</span>
+                                }
+                            </td>
+                            <td>
+                                <a href="/AdminUsuario/Editar/@user.Id" class="btn-edit"><i class="fas fa-edit"></i> Editar</a>
+                                <form method="post" action="/AdminUsuario/ResetarSenha" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@user.Id" />
+                                    <button type="submit" class="btn-reset" onclick="return confirm('Deseja resetar a senha deste usuário?')"><i class="fas fa-key"></i> Resetar</button>
+                                </form>
+                                @if (user.Email != "admin@galera.com")
+                                {
+                                    <form method="post" action="/AdminUsuario/Excluir" style="display:inline;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@user.Id" />
+                                        <button type="submit" class="btn-delete" onclick="return confirm('Deseja excluir este usuário?')"><i class="fas fa-trash"></i> Excluir</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        var admins = 0, funcionarios = 0, clientes = 0;
+        var linhas = document.querySelectorAll('#usuariosTable tbody tr');
+        for (var i = 0; i < linhas.length; i++) {
+            var cargos = linhas[i].cells[5].innerText;
+            if (cargos.includes('Admin')) admins++;
+            if (cargos.includes('Funcionario')) funcionarios++;
+            if (cargos.includes('Cliente')) clientes++;
+        }
+        document.getElementById('totalAdmins').innerText = admins;
+        document.getElementById('totalFuncionarios').innerText = funcionarios;
+        document.getElementById('totalClientes').innerText = clientes;
+
+        function filtrarUsuarios() {
+            var searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            var roleFilter = document.getElementById('roleFilter').value;
+            var rows = document.querySelectorAll('#usuariosTable tbody tr');
+
+            for (var i = 0; i < rows.length; i++) {
+                var row = rows[i];
+                var nome = row.cells[0].innerText.toLowerCase();
+                var email = row.cells[1].innerText.toLowerCase();
+                var cargos = row.cells[5].innerText;
+                var show = true;
+
+                if (searchTerm && !nome.includes(searchTerm) && !email.includes(searchTerm)) show = false;
+                if (roleFilter && !cargos.includes(roleFilter)) show = false;
+
+                row.style.display = show ? '' : 'none';
+            }
+        }
+
+        function limparFiltros() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('roleFilter').value = '';
+            filtrarUsuarios();
+        }
+    </script>
+</body>
+</html>

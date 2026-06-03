@@ -1,0 +1,368 @@
+﻿@model List<GaleraOutfit.Models.CupomDesconto>
+@{
+    ViewData["Title"] = "Gerenciar Cupons";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>@ViewData["Title"] - GaleraOutfit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(10,10,18,0.95);
+            backdrop-filter: blur(20px);
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .logo-main {
+            color: white;
+        }
+
+        .logo-accent {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+            .nav-links a {
+                color: #b0b5c8;
+                text-decoration: none;
+                font-size: 0.9rem;
+                transition: 0.3s;
+            }
+
+                .nav-links a:hover {
+                    color: #00c6ff;
+                }
+
+        .logout-btn {
+            background: linear-gradient(90deg, #ff4d67, #ff7777);
+            border: none;
+            padding: 6px 18px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 25px;
+        }
+
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+            .header-actions h1 {
+                color: white;
+                font-size: 1.6rem;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            padding: 10px 20px;
+            border-radius: 30px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(123,47,247,0.4);
+            }
+
+        .table-container {
+            background: rgba(255,255,255,0.03);
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.08);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 15px;
+            color: #b0b5c8;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        td {
+            padding: 15px;
+            color: white;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            vertical-align: middle;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            display: inline-block;
+        }
+
+        .badge-active {
+            background: #2ecc71;
+        }
+
+        .badge-inactive {
+            background: #ff4d67;
+        }
+
+        .btn-edit {
+            background: #ffb547;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            color: #1a1a2e;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.75rem;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .btn-details {
+            background: #3498db;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.75rem;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .btn-delete {
+            background: #ff4d67;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: rgba(25,211,126,0.15);
+            color: #7df0b9;
+            border: 1px solid rgba(25,211,126,0.3);
+        }
+
+        .alert-danger {
+            background: rgba(255,77,103,0.15);
+            color: #ff9aac;
+            border: 1px solid rgba(255,77,103,0.3);
+        }
+
+        .discount-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #00c6ff;
+        }
+
+        .status-active {
+            color: #19d37e;
+        }
+
+        .status-expired {
+            color: #ffb547;
+        }
+
+        .status-inactive {
+            color: #ff4d67;
+        }
+
+        @@media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+            }
+
+            .table-container {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 900px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/Home" class="logo"><span class="logo-main">GALERA</span><span class="logo-accent">OUTFIT</span></a>
+        <div class="nav-links">
+            <a href="/Admin/Dashboard">Dashboard</a>
+            <a href="/AdminProduto/Index">Produtos</a>
+            <a href="/AdminPedido/Index">Pedidos</a>
+            <a href="/AdminUsuario/Index">Usuários</a>
+            <a href="/AdminCategoria/Index">Categorias</a>
+            <a href="/AdminCupom/Index">Cupons</a>
+            <a href="/AdminRelatorio/Index">Relatórios</a>
+            <a href="/AdminConfig/Index">Configurações</a>
+            <a href="/Chat/Index">Chat</a>
+            <form asp-controller="Auth" asp-action="Logout" method="post" style="display:inline;">@Html.AntiForgeryToken()<button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Sair</button></form>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="header-actions">
+            <h1><i class="fas fa-ticket-alt" style="color:#00c6ff;"></i> Gerenciar Cupons de Desconto</h1>
+            <a href="/AdminCupom/Criar" class="btn-primary"><i class="fas fa-plus"></i> Novo Cupom</a>
+        </div>
+
+        @if (TempData["Sucesso"] != null)
+        {
+            <div class="alert alert-success">@TempData["Sucesso"]</div>
+        }
+        @if (TempData["Erro"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Erro"]</div>
+        }
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Desconto</th>
+                        <th>Validade</th>
+                        <th>Usos</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var cupom in Model)
+                    {
+                        var estaExpirado = cupom.DataExpiracao.HasValue && cupom.DataExpiracao.Value < DateTime.Now;
+                        string statusText = "";
+                        string statusClass = "";
+
+                        if (!cupom.Ativo)
+                        {
+                            statusText = "Inativo";
+                            statusClass = "status-inactive";
+                        }
+                        else if (estaExpirado)
+                        {
+                            statusText = "Expirado";
+                            statusClass = "status-expired";
+                        }
+                        else
+                        {
+                            statusText = "Ativo";
+                            statusClass = "status-active";
+                        }
+
+                        <tr>
+                            <td><strong>@cupom.Codigo</strong></td>
+                            <td class="discount-value">
+                                @if (cupom.TipoDesconto == "Porcentagem")
+                                {
+                                    <text>@cupom.ValorDesconto% OFF</text>
+                                }
+                                else
+                                {
+                                    <text>R$ @cupom.ValorDesconto.ToString("N2")</text>
+                                }
+                                @if (cupom.ValorMinimo.HasValue && cupom.ValorMinimo > 0)
+                                {
+                                    <br />
+                            
+                                    <small class="text-secondary">Mínimo: R$ @cupom.ValorMinimo.Value.ToString("N2")</small>
+                                }
+                            </td>
+                            <td>
+                                @if (cupom.DataInicio.HasValue && cupom.DataExpiracao.HasValue)
+                                {
+                                    <small>@cupom.DataInicio.Value.ToString("dd/MM/yy")<br>até<br>@cupom.DataExpiracao.Value.ToString("dd/MM/yy")</small>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </td>
+                            <td>@cupom.UsosTotal / @cupom.QuantidadeDisponivel</td>
+                            <td><span class="@statusClass">@statusText</span></td>
+                            <td>
+                                <a href="/AdminCupom/Editar/@cupom.Id" class="btn-edit"><i class="fas fa-edit"></i> Editar</a>
+                                <a href="/AdminCupom/Detalhes/@cupom.Id" class="btn-details"><i class="fas fa-chart-line"></i> Usos</a>
+                                <form method="post" action="/AdminCupom/Excluir" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@cupom.Id" />
+                                    <button type="submit" class="btn-delete" onclick="return confirm('Deseja excluir este cupom?')"><i class="fas fa-trash"></i> Excluir</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

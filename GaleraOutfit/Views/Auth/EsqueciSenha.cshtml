@@ -1,20 +1,16 @@
 ﻿@model GaleraOutfit.Models.ViewModels.ForgotPasswordViewModel
-
 @{
     ViewData["Title"] = "Recuperar Senha";
     Layout = null;
 }
-
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, height=device-height, user-scalable=no" />
     <title>@ViewData["Title"] - GaleraOutfit</title>
-
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-
     <style>
         * {
             margin: 0;
@@ -387,7 +383,6 @@
 
             <form method="post" action="/Auth/EsqueciSenha" class="forgot-form">
                 @Html.AntiForgeryToken()
-
                 <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
                 <div class="input-group">

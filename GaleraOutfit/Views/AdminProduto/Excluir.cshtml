@@ -1,58 +1,290 @@
 ﻿@model GaleraOutfit.Models.Produto
-
 @{
     ViewData["Title"] = "Excluir Produto";
-    var imagem = Model.Imagens.FirstOrDefault();
+    Layout = null;
+    var imagem = Model.Imagens?.FirstOrDefault();
 }
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>@ViewData["Title"] - GaleraOutfit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-<div class="container py-5">
-    <div class="mb-4">
-        <h1 class="text-white">Excluir Produto</h1>
-        <p class="text-secondary">Confirme a exclusão do produto abaixo.</p>
-    </div>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 100%);
+            min-height: 100vh;
+        }
 
-    <div class="card shadow-lg border-0" style="background: rgba(255,255,255,0.05); border-radius: 20px;">
-        <div class="card-body p-4">
-            <div class="row g-4 align-items-center">
-                <div class="col-md-3 text-center">
-                    @if (imagem != null)
-                    {
-                        <img src="@imagem.Url" alt="@Model.Nome" style="width: 160px; height: 160px; object-fit: cover; border-radius: 12px;" />
-                    }
-                    else
-                    {
-                        <div class="text-muted">Sem imagem</div>
-                    }
+        .navbar {
+            background: rgba(10,10,18,0.95);
+            backdrop-filter: blur(20px);
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .logo-main {
+            color: white;
+        }
+
+        .logo-accent {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+            .nav-links a {
+                color: #b0b5c8;
+                text-decoration: none;
+                font-size: 0.9rem;
+                transition: 0.3s;
+            }
+
+                .nav-links a:hover {
+                    color: #00c6ff;
+                }
+
+        .logout-btn {
+            background: linear-gradient(90deg, #ff4d67, #ff7777);
+            border: none;
+            padding: 6px 18px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .main-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 32px;
+            padding: 35px;
+            backdrop-filter: blur(10px);
+        }
+
+            .card h2 {
+                color: white;
+                margin-bottom: 25px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+        .product-image {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+            .product-image img {
+                width: 160px;
+                height: 160px;
+                object-fit: cover;
+                border-radius: 16px;
+                border: 1px solid rgba(255,255,255,0.2);
+            }
+
+        .info-row {
+            display: flex;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .info-label {
+            width: 120px;
+            color: #8f95aa;
+            font-weight: 500;
+        }
+
+        .info-value {
+            flex: 1;
+            color: white;
+            font-weight: 500;
+        }
+
+        .alert-danger {
+            background: rgba(255,77,103,0.15);
+            color: #ff9aac;
+            padding: 15px;
+            border-radius: 16px;
+            margin: 25px 0;
+            text-align: center;
+            border: 1px solid rgba(255,77,103,0.3);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .btn-cancel {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 12px 28px;
+            border-radius: 40px;
+            color: white;
+            text-decoration: none;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .btn-cancel:hover {
+                background: rgba(255,255,255,0.2);
+                transform: translateY(-2px);
+            }
+
+        .btn-danger {
+            background: linear-gradient(90deg, #ff4d67, #ff7777);
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .btn-danger:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(255,77,103,0.4);
+            }
+
+        @@media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .info-row {
+                flex-direction: column;
+            }
+
+            .info-label {
+                width: 100%;
+                margin-bottom: 5px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .btn-cancel, .btn-danger {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/Home" class="logo"><span class="logo-main">GALERA</span><span class="logo-accent">OUTFIT</span></a>
+        <div class="nav-links">
+            <a href="/Admin/Dashboard">Dashboard</a>
+            <a href="/AdminProduto/Index">Produtos</a>
+            <a href="/AdminPedido/Index">Pedidos</a>
+            <form asp-controller="Auth" asp-action="Logout" method="post" style="display:inline;">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Sair</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="card">
+            <h2><i class="fas fa-trash-alt" style="color:#ff4d67;"></i> Excluir Produto</h2>
+            <p style="color:#b0b5c8; margin-bottom:20px;">Tem certeza que deseja excluir este produto? Esta ação não pode ser desfeita.</p>
+
+            @if (imagem != null)
+            {
+                <div class="product-image">
+                    <img src="@imagem.Url" alt="@Model.Nome" />
                 </div>
+            }
 
-                <div class="col-md-9">
-                    <h3 class="text-white">@Model.Nome</h3>
-                    <p class="text-secondary mb-2"><strong>Categoria:</strong> @Model.Categoria?.Nome</p>
-                    <p class="text-secondary mb-2"><strong>Preço:</strong> R$ @Model.Preco.ToString("N2")</p>
-                    <p class="text-secondary mb-2"><strong>Gênero:</strong> @Model.Genero</p>
-                    <p class="text-secondary mb-0"><strong>Descrição curta:</strong> @Model.DescricaoCurta</p>
-                </div>
+            <div class="info-row">
+                <div class="info-label">Nome:</div>
+                <div class="info-value">@Model.Nome</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Categoria:</div>
+                <div class="info-value">@(Model.Categoria?.Nome ?? "Sem categoria")</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Preço:</div>
+                <div class="info-value">R$ @Model.Preco.ToString("N2")</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Gênero:</div>
+                <div class="info-value">@Model.Genero</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Descrição Curta:</div>
+                <div class="info-value">@Model.DescricaoCurta</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Status:</div>
+                <div class="info-value">@(Model.Ativo ? "Ativo" : "Inativo")</div>
             </div>
 
-            <div class="alert alert-danger mt-4">
-                Tem certeza que deseja excluir este produto? Essa ação não poderá ser desfeita.
+            <div class="alert-danger">
+                <i class="fas fa-exclamation-triangle"></i> Atenção! Este produto será permanentemente excluído.
             </div>
 
-            <!-- CORREÇÃO: asp-action mudou de "Excluir" para "RemoverConfirmado" -->
-            <form asp-controller="AdminProduto" asp-action="RemoverConfirmado" method="post">
+            <!-- CORREÇÃO: Action mudou para "Excluir" (sem Confirmado) -->
+            <form asp-controller="AdminProduto" asp-action="Excluir" method="post">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="id" value="@Model.Id" />
 
-                <div class="d-flex justify-content-between flex-wrap gap-3">
-                    <a asp-controller="AdminProduto" asp-action="Index" class="btn btn-outline-light">
-                        Cancelar
+                <div class="form-actions">
+                    <a href="/AdminProduto/Index" class="btn-cancel">
+                        <i class="fas fa-times"></i> Cancelar
                     </a>
-
-                    <button type="submit" class="btn btn-danger px-4">
-                        Confirmar Exclusão
+                    <button type="submit" class="btn-danger">
+                        <i class="fas fa-trash-alt"></i> Confirmar Exclusão
                     </button>
                 </div>
             </form>
         </div>
     </div>
-</div>
+</body>
+</html>

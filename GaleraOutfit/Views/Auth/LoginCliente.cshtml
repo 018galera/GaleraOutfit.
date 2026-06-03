@@ -7,12 +7,10 @@ Layout = null;
 <html lang="pt-br">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, height=device-height, initial-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, height=device-height, user-scalable=no" />
     <title>@ViewData["Title"] - GaleraOutfit</title>
-
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-
     <style>
         * {
             margin: 0;
@@ -27,7 +25,7 @@ Layout = null;
 
         body {
             font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 50%, #0a0a0f 100%);
+            background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 100%);
             height: 100vh;
             display: flex;
             align-items: center;
@@ -36,7 +34,7 @@ Layout = null;
             overflow: hidden;
         }
 
-            /* Animated background */
+            /* Fundo animado */
             body::before {
                 content: "";
                 position: fixed;
@@ -57,11 +55,11 @@ Layout = null;
             }
         }
 
-        /* Floating particles */
+        /* Partículas flutuantes */
         .particle {
             position: fixed;
-            width: 3px;
-            height: 3px;
+            width: 2px;
+            height: 2px;
             background: rgba(123, 47, 247, 0.6);
             border-radius: 50%;
             pointer-events: none;
@@ -88,7 +86,60 @@ Layout = null;
             }
         }
 
-        /* Main container */
+        /* Orbes flutuantes */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            pointer-events: none;
+            animation: floatOrb 12s ease-in-out infinite;
+        }
+
+        @@keyframes floatOrb {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            33% {
+                transform: translate(40px, -30px) scale(1.15);
+            }
+
+            66% {
+                transform: translate(-30px, 25px) scale(0.85);
+            }
+        }
+
+        .orb-1 {
+            width: 300px;
+            height: 300px;
+            background: #7b2ff7;
+            top: -80px;
+            left: -80px;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 350px;
+            height: 350px;
+            background: #00c6ff;
+            bottom: -100px;
+            right: -100px;
+            animation-delay: 2s;
+        }
+
+        .orb-3 {
+            width: 200px;
+            height: 200px;
+            background: #ff00cc;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: 4s;
+            opacity: 0.2;
+        }
+
+        /* Container principal */
         .login-wrapper {
             position: relative;
             z-index: 10;
@@ -111,13 +162,13 @@ Layout = null;
             }
         }
 
-        /* Glass card */
+        /* Card de login */
         .login-card {
             background: rgba(15, 15, 25, 0.85);
             backdrop-filter: blur(20px);
             border-radius: 48px;
             border: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 40px 35px;
+            padding: 45px 40px;
             box-shadow: 0 30px 50px rgba(0, 0, 0, 0.3);
             position: relative;
             overflow: hidden;
@@ -147,55 +198,57 @@ Layout = null;
         /* Header */
         .login-header {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 35px;
             position: relative;
             z-index: 1;
         }
 
         .icon-circle {
-            width: 75px;
-            height: 75px;
-            margin: 0 auto 18px;
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
             background: linear-gradient(135deg, #7b2ff7, #00c6ff);
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2rem;
+            font-size: 2.2rem;
             color: white;
             animation: pulseIcon 2s ease-in-out infinite;
         }
 
         @@keyframes pulseIcon {
             0%, 100% {
-                box-shadow: 0 0 0 0 rgba(123, 47, 247, 0.4);
+                box-shadow: 0 0 0 0 rgba(123, 47, 247, 0.5);
+                transform: scale(1);
             }
 
             50% {
-                box-shadow: 0 0 0 15px rgba(123, 47, 247, 0);
+                box-shadow: 0 0 0 18px rgba(123, 47, 247, 0);
+                transform: scale(1.02);
             }
         }
 
         .login-header h1 {
             color: white;
-            font-size: 1.7rem;
+            font-size: 1.8rem;
             font-weight: 700;
-            margin-bottom: 6px;
+            margin-bottom: 8px;
         }
 
         .login-header p {
             color: #8f95aa;
-            font-size: 0.85rem;
+            font-size: 0.9rem;
         }
 
-        /* Form */
+        /* Formulário */
         .login-form {
             position: relative;
             z-index: 1;
         }
 
         .input-group {
-            margin-bottom: 22px;
+            margin-bottom: 25px;
             position: relative;
         }
 
@@ -212,12 +265,12 @@ Layout = null;
 
             .input-group input {
                 width: 100%;
-                padding: 14px 18px 14px 50px;
+                padding: 15px 18px 15px 50px;
                 background: rgba(255, 255, 255, 0.05);
                 border: 1px solid rgba(255, 255, 255, 0.1);
-                border-radius: 28px;
+                border-radius: 30px;
                 color: white;
-                font-size: 0.95rem;
+                font-size: 1rem;
                 transition: all 0.3s ease;
             }
 
@@ -233,20 +286,21 @@ Layout = null;
                         transform: translateY(-50%) scale(1.1);
                     }
 
-        /* Submit button */
+        /* Botão de login */
         .submit-btn {
             width: 100%;
-            padding: 14px;
+            padding: 15px;
             background: linear-gradient(90deg, #7b2ff7, #00c6ff);
             border: none;
-            border-radius: 32px;
+            border-radius: 40px;
             color: white;
-            font-size: 0.95rem;
+            font-size: 1rem;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.3s ease;
             position: relative;
             overflow: hidden;
+            margin-bottom: 20px;
         }
 
             .submit-btn::before {
@@ -273,9 +327,11 @@ Layout = null;
         .form-links {
             display: flex;
             justify-content: space-between;
-            margin-top: 22px;
+            margin-top: 10px;
             flex-wrap: wrap;
             gap: 15px;
+            position: relative;
+            z-index: 1;
         }
 
             .form-links a {
@@ -292,31 +348,46 @@ Layout = null;
                     color: #00c6ff;
                 }
 
+        /* Botão voltar */
         .back-link {
             display: block;
             text-align: center;
-            margin-top: 22px;
+            margin-top: 25px;
             padding-top: 20px;
             border-top: 1px solid rgba(255,255,255,0.08);
             color: #7b2ff7;
             text-decoration: none;
             transition: all 0.3s ease;
             font-size: 0.85rem;
+            position: relative;
+            z-index: 1;
         }
 
             .back-link:hover {
                 color: #00c6ff;
-                letter-spacing: 0.5px;
             }
 
-        /* Alert styles */
+        /* Alertas */
         .alert {
-            padding: 10px 18px;
-            border-radius: 28px;
-            margin-bottom: 18px;
-            font-size: 0.8rem;
+            padding: 12px 18px;
+            border-radius: 30px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
             position: relative;
             z-index: 1;
+            animation: alertSlide 0.4s ease-out;
+        }
+
+        @@keyframes alertSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .alert-danger {
@@ -331,6 +402,7 @@ Layout = null;
             color: #7df0b9;
         }
 
+        /* Responsivo */
         @@media (max-width: 480px) {
             .login-card {
                 padding: 30px 25px;
@@ -339,7 +411,7 @@ Layout = null;
             .icon-circle {
                 width: 65px;
                 height: 65px;
-                font-size: 1.7rem;
+                font-size: 1.8rem;
             }
 
             .login-header h1 {
@@ -359,6 +431,10 @@ Layout = null;
     </style>
 </head>
 <body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
     <div class="login-wrapper">
         <div class="login-card">
             <div class="login-header">
@@ -379,7 +455,7 @@ Layout = null;
                 <div class="alert alert-success">@TempData["Sucesso"]</div>
             }
 
-            <form asp-controller="Auth" asp-action="LoginCliente" method="post" class="login-form">
+            <form method="post" action="/Auth/LoginCliente" class="login-form">
                 @Html.AntiForgeryToken()
 
                 <div class="input-group">
@@ -397,27 +473,26 @@ Layout = null;
                 </button>
             </form>
 
-            <!-- LINKS CORRIGIDOS - USANDO asp-controller E asp-action -->
+            <!-- Links de apoio -->
             <div class="form-links">
-                <a asp-controller="Auth" asp-action="Register">
+                <a href="/Auth/Register">
                     <i class="fas fa-user-plus"></i> Criar conta
                 </a>
-                <a asp-controller="Auth" asp-action="EsqueciSenha">
+                <a href="/Auth/EsqueciSenha">
                     <i class="fas fa-question-circle"></i> Esqueci minha senha
                 </a>
             </div>
 
-            <!-- BOTÃO VOLTAR CORRIGIDO -->
-            <a asp-controller="Auth" asp-action="EscolherLogin" class="back-link">
+            <a href="/Auth/EscolherLogin" class="back-link">
                 <i class="fas fa-arrow-left"></i> Voltar para escolha de perfil
             </a>
         </div>
     </div>
 
     <script>
-        // Floating particles animation
-        for (let i = 0; i < 30; i++) {
-            const particle = document.createElement('div');
+        // Criar partículas flutuantes
+        for (var i = 0; i < 30; i++) {
+            var particle = document.createElement('div');
             particle.className = 'particle';
             particle.style.left = Math.random() * 100 + '%';
             particle.style.animationDelay = Math.random() * 15 + 's';

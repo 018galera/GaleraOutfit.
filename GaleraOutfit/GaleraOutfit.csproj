@@ -8,7 +8,6 @@
 
   <ItemGroup>
     <Folder Include="Views\Ideias\" />
-    <Folder Include="wwwroot\images\produtos\" />
   </ItemGroup>
 
   <ItemGroup>

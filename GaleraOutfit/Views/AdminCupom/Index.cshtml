@@ -1,0 +1,543 @@
+﻿@model List<GaleraOutfit.Models.CupomDesconto>
+@{
+    ViewData["Title"] = "Gerenciar Cupons";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>@ViewData["Title"] - GaleraOutfit</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(10,10,18,0.95);
+            backdrop-filter: blur(20px);
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .logo-main {
+            color: white;
+        }
+
+        .logo-accent {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+            .nav-links a {
+                color: #b0b5c8;
+                text-decoration: none;
+                font-size: 0.9rem;
+                transition: 0.3s;
+            }
+
+                .nav-links a:hover {
+                    color: #00c6ff;
+                }
+
+        .logout-btn {
+            background: linear-gradient(90deg, #ff4d67, #ff7777);
+            border: none;
+            padding: 6px 18px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 25px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+            .page-header h1 {
+                color: white;
+                font-size: 1.6rem;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+            padding: 10px 20px;
+            border-radius: 30px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(123,47,247,0.4);
+            }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 20px;
+            transition: 0.3s;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-3px);
+                border-color: rgba(123,47,247,0.4);
+            }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: white;
+        }
+
+        .stat-label {
+            color: #8f95aa;
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+
+        .search-bar {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 50px;
+            padding: 8px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+            .search-bar input {
+                flex: 1;
+                background: transparent;
+                border: none;
+                color: white;
+                padding: 10px;
+            }
+
+                .search-bar input:focus {
+                    outline: none;
+                }
+
+            .search-bar button {
+                background: linear-gradient(90deg, #7b2ff7, #00c6ff);
+                border: none;
+                padding: 8px 20px;
+                border-radius: 30px;
+                color: white;
+                cursor: pointer;
+            }
+
+        .table-container {
+            background: rgba(255,255,255,0.03);
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.08);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 15px;
+            color: #b0b5c8;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px;
+            color: white;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            display: inline-block;
+        }
+
+        .badge-active {
+            background: #2ecc71;
+        }
+
+        .badge-inactive {
+            background: #ff4d67;
+        }
+
+        .badge-expired {
+            background: #8f95aa;
+        }
+
+        .status-active {
+            color: #19d37e;
+        }
+
+        .status-expired {
+            color: #ffb547;
+        }
+
+        .status-inactive {
+            color: #ff4d67;
+        }
+
+        .discount-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #00c6ff;
+        }
+
+        .btn-edit {
+            background: #ffb547;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            color: #1a1a2e;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.75rem;
+            display: inline-block;
+            margin-right: 5px;
+            transition: 0.3s;
+        }
+
+            .btn-edit:hover {
+                transform: scale(1.02);
+            }
+
+        .btn-details {
+            background: #3498db;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.75rem;
+            display: inline-block;
+            margin-right: 5px;
+            transition: 0.3s;
+        }
+
+            .btn-details:hover {
+                transform: scale(1.02);
+            }
+
+        .btn-delete {
+            background: #ff4d67;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.75rem;
+            transition: 0.3s;
+        }
+
+            .btn-delete:hover {
+                transform: scale(1.02);
+            }
+
+        .alert-success {
+            background: rgba(25,211,126,0.15);
+            color: #7df0b9;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(25,211,126,0.3);
+        }
+
+        .alert-danger {
+            background: rgba(255,77,103,0.15);
+            color: #ff9aac;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,77,103,0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: #8f95aa;
+        }
+
+        @@media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .search-bar {
+                flex-direction: column;
+            }
+
+                .search-bar button {
+                    width: 100%;
+                }
+
+            .table-container {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 900px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/Home" class="logo"><span class="logo-main">GALERA</span><span class="logo-accent">OUTFIT</span></a>
+        <div class="nav-links">
+            <a href="/Admin/Dashboard">Dashboard</a>
+            <a href="/AdminProduto/Index">Produtos</a>
+            <a href="/AdminPedido/Index">Pedidos</a>
+            <a href="/AdminRecompensa/Index">Recompensas</a>
+            <a href="/AdminUsuario/Index">Usuários</a>
+            <a href="/AdminCategoria/Index">Categorias</a>
+            <a href="/AdminCupom/Index">Cupons</a>
+            <form asp-controller="Auth" asp-action="Logout" method="post" style="display:inline;">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Sair</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="page-header">
+            <h1><i class="fas fa-ticket-alt" style="color:#00c6ff;"></i> Gerenciar Cupons de Desconto</h1>
+            <a href="/AdminCupom/Criar" class="btn-primary"><i class="fas fa-plus"></i> Novo Cupom</a>
+        </div>
+
+        @if (TempData["Sucesso"] != null)
+        {
+            <div class="alert-success">@TempData["Sucesso"]</div>
+        }
+        @if (TempData["Erro"] != null)
+        {
+            <div class="alert-danger">@TempData["Erro"]</div>
+        }
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">@Model.Count</div>
+                <div class="stat-label">Total Cupons</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="cuponsAtivos">0</div>
+                <div class="stat-label">Ativos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalUsos">0</div>
+                <div class="stat-label">Total Usos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="descontoTotal">R$ 0</div>
+                <div class="stat-label">Desconto Total</div>
+            </div>
+        </div>
+
+        <div class="search-bar">
+            <i class="fas fa-search" style="color:#8f95aa;"></i>
+            <input type="text" id="searchInput" placeholder="Buscar por código..." />
+            <button onclick="filtrarCupons()"><i class="fas fa-filter"></i> Filtrar</button>
+            <button onclick="limparFiltros()"><i class="fas fa-undo"></i> Limpar</button>
+        </div>
+
+        <div class="table-container">
+            <table id="cuponsTable">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Desconto</th>
+                        <th>Validade</th>
+                        <th>Usos</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var cupom in Model)
+                    {
+                        var estaExpirado = cupom.DataExpiracao.HasValue && cupom.DataExpiracao.Value < DateTime.Now;
+                        string statusText = "";
+                        string statusClass = "";
+
+                        if (!cupom.Ativo)
+                        {
+                            statusText = "Inativo";
+                            statusClass = "status-inactive";
+                        }
+                        else if (estaExpirado)
+                        {
+                            statusText = "Expirado";
+                            statusClass = "status-expired";
+                        }
+                        else
+                        {
+                            statusText = "Ativo";
+                            statusClass = "status-active";
+                        }
+
+                        <tr>
+                            <td><strong>@cupom.Codigo</strong></td>
+                            <td class="discount-value">
+                                @if (cupom.TipoDesconto == "Porcentagem")
+                                {
+                                    <text>@cupom.ValorDesconto% OFF</text>
+                                }
+                                else
+                                {
+                                    <text>R$ @cupom.ValorDesconto.ToString("N2")</text>
+                                }
+                                @if (cupom.ValorMinimo.HasValue && cupom.ValorMinimo > 0)
+                                {
+                                    <br />
+                                    <small class="text-secondary">Mínimo: R$ @cupom.ValorMinimo.Value.ToString("N2")</small>
+                                }
+                            </td>
+                            <td>
+                                @if (cupom.DataInicio.HasValue && cupom.DataExpiracao.HasValue)
+                                {
+                                    <small>@cupom.DataInicio.Value.ToString("dd/MM/yy")<br>até<br>@cupom.DataExpiracao.Value.ToString("dd/MM/yy")</small>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </td>
+                            <td>@cupom.UsosTotal / @cupom.QuantidadeDisponivel</td>
+                            <td><span class="@statusClass">@statusText</span></td>
+                            <td>
+                                <a href="/AdminCupom/Editar/@cupom.Id" class="btn-edit"><i class="fas fa-edit"></i> Editar</a>
+                                <a href="/AdminCupom/Detalhes/@cupom.Id" class="btn-details"><i class="fas fa-chart-line"></i> Usos</a>
+                                @if (cupom.UsosTotal == 0)
+                                {
+                                    <form method="post" action="/AdminCupom/Excluir" style="display:inline;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@cupom.Id" />
+                                        <button type="submit" class="btn-delete" onclick="return confirm('Deseja excluir este cupom?')"><i class="fas fa-trash"></i> Excluir</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        var ativos = 0;
+        var totalUsos = 0;
+        var linhas = document.querySelectorAll('#cuponsTable tbody tr');
+
+        for (var i = 0; i < linhas.length; i++) {
+            var status = linhas[i].cells[4].innerText.trim();
+            if (status === 'Ativo') {
+                ativos++;
+            }
+            var usosTexto = linhas[i].cells[3].innerText;
+            var usos = parseInt(usosTexto.split('/')[0]) || 0;
+            totalUsos += usos;
+        }
+
+        document.getElementById('cuponsAtivos').innerText = ativos;
+        document.getElementById('totalUsos').innerText = totalUsos;
+
+        function filtrarCupons() {
+            var searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            var rows = document.querySelectorAll('#cuponsTable tbody tr');
+
+            for (var i = 0; i < rows.length; i++) {
+                var codigo = rows[i].cells[0].innerText.toLowerCase();
+                if (searchTerm && !codigo.includes(searchTerm)) {
+                    rows[i].style.display = 'none';
+                } else {
+                    rows[i].style.display = '';
+                }
+            }
+        }
+
+        function limparFiltros() {
+            document.getElementById('searchInput').value = '';
+            var rows = document.querySelectorAll('#cuponsTable tbody tr');
+            for (var i = 0; i < rows.length; i++) {
+                rows[i].style.display = '';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -196,6 +196,105 @@ namespace GaleraOutfit.Migrations
                     b.ToTable("ChatMensagens");
                 });
 
+            modelBuilder.Entity("GaleraOutfit.Models.CupomDesconto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Ativo")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("DataCriacao")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETDATE()");
+
+                    b.Property<DateTime?>("DataExpiracao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DataInicio")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Descricao")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("QuantidadeDisponivel")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TipoDesconto")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("UsosPorUsuario")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsosTotal")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("ValorDesconto")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("ValorMinimo")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique();
+
+                    b.ToTable("CuponsDesconto", (string)null);
+                });
+
+            modelBuilder.Entity("GaleraOutfit.Models.CupomUso", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CupomId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DataUso")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETDATE()");
+
+                    b.Property<int>("PedidoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UsuarioId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<decimal>("ValorDescontoAplicado")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CupomId");
+
+                    b.HasIndex("PedidoId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("CuponsUso", (string)null);
+                });
+
             modelBuilder.Entity("GaleraOutfit.Models.GiroRoleta", b =>
                 {
                     b.Property<int>("Id")
@@ -776,6 +875,33 @@ namespace GaleraOutfit.Migrations
                     b.Navigation("Remetente");
                 });
 
+            modelBuilder.Entity("GaleraOutfit.Models.CupomUso", b =>
+                {
+                    b.HasOne("GaleraOutfit.Models.CupomDesconto", "Cupom")
+                        .WithMany("Usos")
+                        .HasForeignKey("CupomId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GaleraOutfit.Models.Pedido", "Pedido")
+                        .WithMany()
+                        .HasForeignKey("PedidoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GaleraOutfit.Models.ApplicationUser", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Cupom");
+
+                    b.Navigation("Pedido");
+
+                    b.Navigation("Usuario");
+                });
+
             modelBuilder.Entity("GaleraOutfit.Models.GiroRoleta", b =>
                 {
                     b.HasOne("GaleraOutfit.Models.ApplicationUser", "Usuario")
@@ -964,6 +1090,11 @@ namespace GaleraOutfit.Migrations
             modelBuilder.Entity("GaleraOutfit.Models.Categoria", b =>
                 {
                     b.Navigation("Produtos");
+                });
+
+            modelBuilder.Entity("GaleraOutfit.Models.CupomDesconto", b =>
+                {
+                    b.Navigation("Usos");
                 });
 
             modelBuilder.Entity("GaleraOutfit.Models.Pedido", b =>

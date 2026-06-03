@@ -1,6 +1,8 @@
 ﻿@{
     ViewData["Title"] = "Compra Finalizada";
     Layout = null;
+    var pedidoId = TempData["PedidoId"]?.ToString();
+    var pontosGanhos = TempData["PontosGanhos"] != null ? Convert.ToInt32(TempData["PontosGanhos"]) : 0;
 }
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -315,15 +317,15 @@
 
         <div class="order-number">
             <i class="fas fa-receipt" style="color:#19d37e;"></i>
-            <span>Pedido #@TempData["PedidoId"]</span>
+            <span>Pedido #@pedidoId</span>
         </div>
 
-        @if (TempData["PontosGanhos"] != null && (int)TempData["PontosGanhos"] > 0)
+        @if (pontosGanhos > 0)
         {
             <div class="points-earned">
                 <i class="fas fa-star"></i>
                 <div>
-                    <strong>+@TempData["PontosGanhos"] pontos</strong>
+                    <strong>+@pontosGanhos pontos</strong>
                     <p style="font-size:0.8rem; margin:0;">ganhos nesta compra</p>
                 </div>
             </div>
